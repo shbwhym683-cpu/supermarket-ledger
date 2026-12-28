@@ -440,9 +440,10 @@ body.drawer-open .drawer { transform: translateX(0); }
 .tag-worker { background: #eee; color: #333; }
 
 /* كروت العمال: شبكة عمودين على الموبايل، 3-4 على الشاشات الكبيرة */
-.wlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
-@media (min-width: 600px) { .wlist { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 900px) { .wlist { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.wlist.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
+@media (min-width: 600px) { .wlist.grid2 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .wlist.grid2 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.wlist:not(.grid2) { display: flex; flex-direction: column; gap: 8px; }
 .wcard.compact { padding: 9px 10px; display: flex; flex-direction: column; gap: 4px; }
 .wcard.compact .wc-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .wcard.compact .wc-top .wname { flex: 1 1 auto; min-width: 0; }
@@ -454,6 +455,11 @@ body.drawer-open .drawer { transform: translateX(0); }
 
 .tb-gap { flex: 1 1 auto; }
 .topbar { min-height: 46px; }
+
+.wrow-item { min-width: 0; }
+.wrow-item > div:first-child { min-width: 0; overflow: hidden; }
+.row-acts { flex-wrap: nowrap; }
+.iconbtn { flex: 0 0 auto; }
 
 </style>
 </head>
@@ -728,7 +734,7 @@ function activeTx(txs) {
 const CONFIG = {
   supabaseUrl: 'https://mpsxcncywfjlthlokxqk.supabase.co',
   supabaseAnonKey: 'sb_publishable_LS4TNjRenbe9TNF1H5sLDw_JFXNTz7U',
-  appVersion: '1.6.0',
+  appVersion: '1.6.1',
 };
 
 const CLOUD_READY = !!(CONFIG.supabaseUrl && CONFIG.supabaseAnonKey);
@@ -2350,7 +2356,7 @@ function homeView() {
     ${rows.length > 3 ? `<div class="searchbar">
       <input id="day-search" type="search" placeholder="ابحث باسم العامل" value="${esc(dq)}" data-act="day-search">
     </div>` : ''}
-    <div class="wlist">${cards}</div>
+    <div class="wlist grid2">${cards}</div>
     <div class="footer-actions">
       <button class="btn btn-ghost" data-act="go" data-href="#/days">أرشيف الأيام</button>
       <button class="btn btn-ghost" data-act="go" data-href="#/workers">إدارة العمال</button>
