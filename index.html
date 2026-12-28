@@ -1,0 +1,3422 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دفتر السوبر ماركت</title>
+<meta name="description" content="دفتر حسابات يومي لعمال السوبر ماركت: عهدة، مشتريات، خصومات، تسليمات، ورصيد بيتحسب لوحده.">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="دفتر الحسابات">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+<style>
+:root {
+  --bg: #ffffff;
+  --ink: #0d0d0d;
+  --ink-2: #4a4a4a;
+  --ink-3: #7a7a7a;
+  --line: #e6e6e6;
+  --line-2: #f0f0f0;
+  --soft: #f7f7f5;
+  --brand: #0f5c4a;
+  --brand-soft: #e8f2ee;
+  --amber: #9a6b00;
+  --amber-soft: #fdf4e0;
+  --red: #a8201a;
+  --red-soft: #fbeceb;
+  --blue: #1f4e79;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(0,0,0,.05), 0 6px 18px rgba(0,0,0,.04);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+  font-family: "Cairo", "Tajawal", "Noto Naskh Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+  font-size: 17px; line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+body { overflow-x: hidden; }
+
+button, input, select, textarea { font-family: inherit; font-size: 1rem; color: var(--ink); }
+
+#app { max-width: 560px; margin: 0 auto; min-height: 100vh; padding-bottom: 84px; }
+
+.screen { padding: 0 14px 20px; }
+
+/* ---------- الشريط العلوي ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px;
+  background: #fff; padding: 12px 2px 10px; border-bottom: 1px solid var(--line-2);
+  margin: 0 -2px 12px;
+}
+.topbar h1 { font-size: 1.12rem; margin: 0; font-weight: 700; flex: 1; text-align: center; }
+.topbar .spacer { width: 34px; }
+.top-left { min-width: 34px; display: flex; justify-content: flex-end; }
+
+.chip {
+  font-size: .72rem; padding: 4px 9px; border-radius: 999px; white-space: nowrap;
+  border: 1px solid var(--line); color: var(--ink-2); background: var(--soft);
+}
+.chip-ok { color: var(--brand); background: var(--brand-soft); border-color: #cfe6dc; }
+.chip-off { color: var(--red); background: var(--red-soft); border-color: #f3d3d1; }
+.chip-wait { color: var(--amber); background: var(--amber-soft); border-color: #f0e0bc; }
+.chip-sync { color: var(--blue); background: #eaf1f8; border-color: #d3e2f0; }
+.chip-local { color: var(--ink-2); }
+
+.iconbtn {
+  width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line);
+  background: #fff; font-size: 1.1rem; line-height: 1; display: inline-flex;
+  align-items: center; justify-content: center; cursor: pointer; color: var(--ink-2);
+}
+.iconbtn:disabled { opacity: .35; }
+.iconbtn.danger { color: var(--red); border-color: #f0d5d3; }
+
+/* ---------- شريط اليوم ---------- */
+.daybar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.datelabel {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: var(--soft); border: 1px solid var(--line-2); border-radius: var(--radius);
+  padding: 9px 10px; cursor: pointer;
+}
+.datelabel b { font-size: 1rem; }
+.datelabel span { font-size: .82rem; color: var(--ink-2); }
+
+/* ---------- الإحصائيات ---------- */
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.stats-credit { grid-template-columns: 1fr; }
+.stat {
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 10px 12px; display: flex; flex-direction: column; gap: 2px;
+}
+.stat span { font-size: .78rem; color: var(--ink-2); }
+.stat b { font-size: 1.35rem; font-weight: 800; letter-spacing: -.5px; }
+
+/* ---------- أزرار سريعة ---------- */
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.act {
+  display: flex; align-items: center; gap: 8px; justify-content: flex-start;
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 13px 12px; font-size: .95rem; font-weight: 600; cursor: pointer;
+}
+.act span { font-size: 1.05rem; }
+.act:disabled { opacity: .4; }
+.act-carry { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+/* ---------- قائمة العمال ---------- */
+.section-title { font-size: .95rem; font-weight: 700; margin: 6px 2px 8px; color: var(--ink); }
+.section-title .muted { font-weight: 400; }
+.muted { color: var(--ink-3); }
+.small { font-size: .82rem; }
+.pad { padding: 6px 2px; }
+.center { text-align: center; }
+.danger-text { color: var(--red); }
+
+.wlist { display: flex; flex-direction: column; gap: 9px; }
+.wcard {
+  display: block; text-decoration: none; color: inherit; background: #fff;
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 11px 13px;
+  box-shadow: var(--shadow);
+}
+.wcard.off { opacity: .62; }
+.wrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.wname { font-weight: 700; font-size: 1.02rem; display: flex; align-items: center; gap: 6px; }
+.wbal { font-weight: 800; font-size: 1.22rem; letter-spacing: -.4px; white-space: nowrap; }
+.wbal.neg { color: var(--red); }
+.wbal.zero { color: var(--ink-3); }
+.cur { font-size: .68rem; font-weight: 500; color: var(--ink-3); margin-inline-start: 3px; }
+.wmeta {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin-top: 7px;
+  font-size: .74rem; color: var(--ink-2);
+}
+.wmeta b { display: block; font-weight: 700; color: var(--ink); font-size: .84rem; }
+.tag {
+  font-size: .66rem; background: var(--soft); border: 1px solid var(--line);
+  padding: 1px 6px; border-radius: 999px; color: var(--ink-2); font-weight: 500;
+}
+
+/* ---------- حساب العامل ---------- */
+.balcard {
+  background: var(--brand-soft); border: 1px solid #cfe6dc; border-radius: 18px;
+  padding: 14px; text-align: center; margin-bottom: 12px;
+}
+.balcard-label { font-size: .84rem; color: var(--ink-2); }
+.balcard-value { font-size: 2.3rem; font-weight: 800; letter-spacing: -1px; line-height: 1.15; }
+.balcard-value span { font-size: .95rem; font-weight: 600; color: var(--ink-2); }
+.balcard-value.neg { color: var(--red); }
+.balcard-sub { font-size: .8rem; color: var(--ink-2); margin-bottom: 8px; }
+.balcard-grid { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.balcard-grid div { background: rgba(255,255,255,.75); border-radius: 10px; padding: 6px 4px; }
+.balcard-grid span { display: block; font-size: .7rem; color: var(--ink-2); }
+.balcard-grid b { font-size: .92rem; }
+
+.quick { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+.qbtn {
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 10px 4px; display: flex; flex-direction: column; gap: 1px; align-items: center; cursor: pointer;
+}
+.qbtn b { font-size: 1rem; }
+.qbtn span { font-size: .66rem; color: var(--ink-3); }
+.q-custody { border-color: #b9d8cc; background: #f4faf7; }
+.q-add { border-color: #e6d6b4; background: #fdfaf2; }
+.q-discount { border-color: #c9d7e6; background: #f5f9fd; }
+.q-delivery { border-color: #cfe0cd; background: #f6fbf5; }
+.q-surplus { border-color: #d9cfe6; background: #faf7fd; }
+
+/* ---------- العمليات ---------- */
+.txlist { display: flex; flex-direction: column; gap: 8px; }
+.tx {
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px;
+}
+.tx-del { opacity: .6; background: var(--soft); }
+.tx-main { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tx-kind { font-weight: 700; font-size: .95rem; }
+.tx-kind.k-custody { color: var(--brand); }
+.tx-kind.k-add { color: var(--amber); }
+.tx-kind.k-discount { color: var(--blue); }
+.tx-kind.k-delivery { color: #2f6b3a; }
+.tx-amt { font-weight: 800; font-size: 1.08rem; white-space: nowrap; }
+.tx-amt.neg { color: var(--red); }
+.tx-meta { font-size: .76rem; color: var(--ink-3); display: flex; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
+.tx-note { font-size: .82rem; color: var(--ink-2); margin-top: 4px; }
+.tx-acts { display: flex; gap: 12px; margin-top: 6px; }
+.linkbtn {
+  background: none; border: none; padding: 2px 0; color: var(--brand); font-weight: 700;
+  font-size: .84rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+}
+.linkbtn.danger { color: var(--red); }
+
+/* ---------- أرشيف / شهري ---------- */
+.monthbar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
+.chipbtn {
+  border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 13px;
+  font-size: .85rem; cursor: pointer; white-space: nowrap;
+}
+.chipbtn.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+.mlist { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
+.mcard {
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 11px 13px; text-decoration: none; color: inherit; display: block;
+}
+.mdays { margin-top: 8px; border-top: 1px dashed var(--line); padding-top: 8px; }
+.mday { display: flex; justify-content: space-between; font-size: .86rem; padding: 3px 0; }
+.mday.big { font-size: .95rem; padding: 7px 2px; border-bottom: 1px solid var(--line-2); }
+.total-row {
+  display: flex; justify-content: space-between; align-items: center; padding: 12px;
+  background: var(--brand-soft); border-radius: var(--radius); font-weight: 700; margin: 10px 0;
+}
+
+/* ---------- سجل المراجعة ---------- */
+.audit { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 9px 12px; }
+.audit-top { display: flex; justify-content: space-between; gap: 8px; font-size: .88rem; }
+.audit-top span { color: var(--ink-3); font-size: .76rem; }
+
+/* ---------- نماذج ---------- */
+.field { display: block; margin-bottom: 12px; }
+.field span { display: block; font-size: .82rem; color: var(--ink-2); margin-bottom: 5px; }
+.field input, .field select {
+  width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 12px;
+  background: #fff; font-size: 1.05rem;
+}
+.field input:focus, .field select:focus { outline: 2px solid #cfe6dc; border-color: #9dc9b8; }
+.amount-input { font-size: 1.9rem !important; font-weight: 800; text-align: center; letter-spacing: -1px; }
+.quick-amounts { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.quick-amounts .chipbtn { flex: 1; }
+.check { display: flex; align-items: center; gap: 8px; font-size: .9rem; margin-bottom: 8px; }
+.searchbar { margin-bottom: 10px; }
+.searchbar input {
+  width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; font-size: 1rem;
+}
+.form-error { color: var(--red); font-size: .85rem; min-height: 0; display: none; margin-bottom: 8px; }
+.form-error.show { display: block; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border-radius: 12px; padding: 11px 16px; border: 1px solid var(--line);
+  background: #fff; font-weight: 700; cursor: pointer;
+}
+.btn-lg { width: 100%; padding: 14px 16px; font-size: 1.02rem; margin-bottom: 9px; }
+.btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+.btn-danger { background: var(--red); color: #fff; border-color: var(--red); }
+.btn-ghost { background: #fff; }
+.btn:disabled { opacity: .45; }
+
+.wrow-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px;
+}
+.wrow-item.off { opacity: .6; }
+.row-acts { display: flex; gap: 6px; }
+.card { border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 12px; margin-bottom: 12px; }
+.card-row { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line-2); font-size: .9rem; }
+.card-row:last-child { border-bottom: none; }
+.card-row span { color: var(--ink-2); }
+
+.banner {
+  border-radius: 12px; padding: 10px 12px; font-size: .85rem; margin-bottom: 10px;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+}
+.banner-closed { background: var(--amber-soft); border: 1px solid #f0e0bc; color: #6b4b00; }
+.banner-warn { background: #fbf7ee; border: 1px solid #efe3c9; color: #6b4b00; }
+
+.empty { text-align: center; padding: 26px 10px; color: var(--ink-3); }
+.empty p { margin: 0 0 12px; }
+.footer-actions { display: flex; flex-direction: column; gap: 8px; margin: 16px 0; }
+
+/* ---------- الدخول ---------- */
+.auth { padding: 34px 20px 30px; max-width: 420px; margin: 0 auto; }
+.auth-logo { font-size: 2.6rem; text-align: center; }
+.auth-title { text-align: center; font-size: 1.4rem; margin: 6px 0 2px; }
+.auth-sub { text-align: center; color: var(--ink-2); font-size: .88rem; margin: 0 0 22px; }
+.auth-form { display: flex; flex-direction: column; gap: 12px; }
+.auth-form label { font-size: .86rem; color: var(--ink-2); display: flex; flex-direction: column; gap: 5px; }
+.auth-form input { padding: 13px; border: 1px solid var(--line); border-radius: 12px; font-size: 1.02rem; }
+.auth-foot { text-align: center; font-size: .78rem; color: var(--ink-3); margin-top: 20px; }
+
+.boot { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 70vh; gap: 10px; color: var(--ink-3); }
+.boot-logo { font-size: 2.4rem; }
+
+/* ---------- التبويبات ---------- */
+.tabbar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; display: flex;
+  background: #fff; border-top: 1px solid var(--line); padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+  max-width: 560px; margin: 0 auto;
+}
+.tab {
+  flex: 1; text-align: center; text-decoration: none; color: var(--ink-3);
+  font-size: .72rem; display: flex; flex-direction: column; gap: 1px; padding: 4px 0;
+}
+.tab-ico { font-size: 1.15rem; filter: grayscale(1); opacity: .7; }
+.tab.on { color: var(--brand); font-weight: 700; }
+.tab.on .tab-ico { filter: none; opacity: 1; }
+
+/* ---------- الشيت ---------- */
+#sheet-root { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
+#sheet-root.open { pointer-events: auto; }
+.overlay { position: absolute; inset: 0; background: rgba(0,0,0,.35); opacity: 0; transition: opacity .15s; }
+#sheet-root.open .overlay { opacity: 1; }
+.sheet {
+  position: absolute; left: 0; right: 0; bottom: 0; max-width: 560px; margin: 0 auto;
+  background: #fff; border-radius: 20px 20px 0 0; padding: 6px 16px calc(18px + env(safe-area-inset-bottom));
+  transform: translateY(100%); transition: transform .18s ease-out; max-height: 92vh; overflow-y: auto;
+}
+#sheet-root.open .sheet { transform: translateY(0); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 0 6px; }
+.sheet-head h2 { font-size: 1.06rem; margin: 0; }
+.sheet-emp { font-weight: 700; margin-bottom: 10px; color: var(--ink-2); }
+.sheet-body { display: flex; flex-direction: column; }
+
+/* ---------- تنبيهات ---------- */
+.toasts { position: fixed; bottom: 16px; left: 0; right: 0; z-index: 60; display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; padding: 0 14px; }
+.toast {
+  background: #1c1c1c; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: .86rem;
+  max-width: 520px; box-shadow: var(--shadow); pointer-events: auto;
+}
+.toast-error { background: var(--red); }
+
+/* ---------- الطباعة ---------- */
+#print-root { display: none; }
+@media print {
+  body.printing #app, body.printing .tabbar, body.printing #sheet-root, body.printing .toasts { display: none !important; }
+  body.printing #print-root { display: block !important; }
+  body { font-size: 12pt; }
+  @page { size: A4; margin: 12mm; }
+}
+.print-doc { direction: rtl; color: #000; }
+.print-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 12px; }
+.print-shop { font-size: 15pt; font-weight: 800; }
+.print-title { font-size: 11pt; }
+.print-meta { font-size: 9pt; text-align: left; }
+.print-worker { font-size: 12pt; margin-bottom: 10px; }
+.print-table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+.print-table th, .print-table td { border: 1px solid #555; padding: 5px 6px; text-align: right; }
+.print-table th { background: #eee; }
+.print-table .num { font-weight: 700; white-space: nowrap; }
+.print-totals { margin-top: 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.print-totals div { border: 1px solid #555; padding: 5px 7px; font-size: 10pt; }
+.print-totals span { display: block; font-size: 8.5pt; }
+.print-totals .grand { grid-column: 1 / -1; background: #eee; font-size: 12pt; }
+.print-sign { display: flex; justify-content: space-between; margin-top: 26px; font-size: 10pt; }
+
+/* ---------- القائمة الجانبية ---------- */
+.menu-btn { position: relative; }
+.menu-badge {
+  position: absolute; top: 4px; left: 5px; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--amber); border: 1px solid #fff;
+}
+.drawer-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.3); opacity: 0; pointer-events: none;
+  transition: opacity .18s; z-index: 70;
+}
+body.drawer-open .drawer-overlay { opacity: 1; pointer-events: auto; }
+.drawer {
+  position: fixed; top: 0; bottom: 0; right: 0; width: 84%; max-width: 330px; z-index: 80;
+  background: #fff; border-left: 1px solid var(--line); display: flex; flex-direction: column;
+  transform: translateX(102%); transition: transform .2s ease-out; box-shadow: -8px 0 30px rgba(0,0,0,.08);
+}
+body.drawer-open .drawer { transform: translateX(0); }
+.drawer-head { padding: 18px 16px 14px; border-bottom: 1px solid var(--line-2); }
+.drawer-shop { font-weight: 800; font-size: 1.1rem; }
+.drawer-sub { font-size: .78rem; color: var(--ink-3); margin-bottom: 8px; }
+.drawer-nav { flex: 1; overflow-y: auto; padding: 8px 8px; }
+.drawer-item {
+  display: flex; gap: 11px; align-items: flex-start; padding: 11px 10px; border-radius: 12px;
+  text-decoration: none; color: var(--ink); margin-bottom: 2px;
+}
+.drawer-item:active { background: var(--soft); }
+.di-ico { font-size: 1.15rem; line-height: 1.3; }
+.di-body { display: flex; flex-direction: column; gap: 3px; }
+.di-label { font-weight: 600; font-size: .96rem; display: flex; align-items: center; gap: 6px; }
+.di-badge {
+  font-size: .62rem; background: var(--brand-soft); color: var(--brand); border: 1px solid #cfe6dc;
+  border-radius: 999px; padding: 1px 6px; font-weight: 700;
+}
+.di-note { font-size: .74rem; color: var(--ink-3); line-height: 1.45; }
+.drawer-foot { border-top: 1px solid var(--line-2); padding: 12px 14px calc(14px + env(safe-area-inset-bottom)); }
+.drawer-user { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+.du-ico {
+  width: 38px; height: 38px; border-radius: 50%; background: var(--soft); border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center;
+}
+.du-name { font-weight: 700; font-size: .95rem; }
+
+/* سطر آخر نشاط */
+.activity-line {
+  display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink-2);
+  background: var(--soft); border: 1px solid var(--line-2); border-radius: 12px;
+  padding: 8px 11px; margin-bottom: 12px; font-size: .82rem;
+}
+.activity-line .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); flex: none; }
+.activity-line .act-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.activity-line .act-time { color: var(--ink-3); font-size: .74rem; }
+
+/* فلاتر السجل */
+.filterbar { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 4px; }
+.audit-line { font-size: .9rem; margin-top: 2px; }
+
+/* أيقونات */
+.ico { width: 20px; height: 20px; flex: none; }
+.act .ico { width: 21px; height: 21px; color: var(--ink-2); }
+.act-carry .ico { color: #fff; }
+.drawer-item .ico { width: 21px; height: 21px; color: var(--ink-2); margin-top: 2px; }
+.du-ico .ico { width: 19px; height: 19px; color: var(--ink-2); }
+.iconbtn .ico { width: 18px; height: 18px; }
+.filterbar { flex-wrap: wrap; overflow: visible; }
+.activity-line .act-text { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+.howto { padding-inline-start: 20px; line-height: 1.9; font-size: .92rem; }
+.howto li { margin-bottom: 6px; }
+
+.banner-danger { background: var(--red-soft); border: 1px solid #f0d0ce; color: #7d1a15; display: block; line-height: 1.6; }
+.banner-danger .linkbtn { margin-top: 6px; }
+.btn-ghost.danger-text { color: var(--red); border-color: #f0d5d3; }
+
+</style>
+</head>
+<body>
+<div id="install-bar">
+  <span class="ib-ico">📲</span>
+  <span class="ib-text">ثبّت التطبيق على شاشة الهاتف عشان يفتح بسرعة زي أي برنامج</span>
+  <button data-act="install">تثبيت</button>
+  <button class="x" data-act="dismiss-install">✕</button>
+</div>
+<div id="app"><div class="boot"><div class="boot-logo">📒</div><div>جاري التحميل…</div></div></div>
+<div id="sheet-root"></div>
+<div id="print-root"></div>
+<script>
+// ===== js/util.js =====
+// أدوات مساعدة عامة: أرقام، مبالغ، تواريخ، نصوص
+const TZ = 'Africa/Cairo';
+
+function toAsciiDigits(s) {
+  return String(s == null ? '' : s)
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06F0));
+}
+
+// يحوّل نص المستخدم إلى قروش (عدد صحيح) أو null لو غير صالح
+function parseMoney(input) {
+  let s = toAsciiDigits(input).trim();
+  if (!s) return null;
+  s = s.replace(/[\u066B]/g, '.').replace(/[,\s\u066C\u00A0]/g, '');
+  if (!/^\d{0,9}(\.\d{0,2})?$/.test(s)) return null;
+  const parts = s.split('.');
+  const int = parts[0] || '0';
+  const frac = (parts[1] || '') + '00';
+  const p = parseInt(int, 10) * 100 + parseInt(frac.slice(0, 2), 10);
+  return Number.isFinite(p) ? p : null;
+}
+
+function money(piasters) {
+  const n = Math.round(Number(piasters) || 0);
+  const neg = n < 0;
+  const a = Math.abs(n);
+  const int = Math.floor(a / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const dec = String(a % 100).padStart(2, '0');
+  return (neg ? '-' : '') + int + '.' + dec;
+}
+
+function moneyShort(piasters) {
+  const n = Math.round(Number(piasters) || 0);
+  if (n % 100 === 0) return money(n).slice(0, -3);
+  return money(n);
+}
+
+const WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+function todayISO(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(date);
+  return parts;
+}
+
+function dateLong(iso) {
+  const d = new Date(iso + 'T12:00:00Z');
+  return WD[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+}
+
+function dateShort(iso) {
+  const d = new Date(iso + 'T12:00:00Z');
+  return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()];
+}
+
+function monthKey(iso) { return String(iso).slice(0, 7); }
+
+function monthLabel(key) {
+  const [y, m] = String(key).split('-').map(Number);
+  return MONTHS[(m || 1) - 1] + ' ' + y;
+}
+
+function timeShort(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  const s = new Intl.DateTimeFormat('en-GB', {
+    timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: true,
+  }).format(d);
+  return s.replace(/am/i, 'ص').replace(/pm/i, 'م');
+}
+
+function dateTimeShort(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  const iso = todayISO(d);
+  return dateShort(iso) + ' • ' + timeShort(d);
+}
+
+function uid() {
+  if (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function') {
+    return globalThis.crypto.randomUUID();
+  }
+  return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+}
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function norm(s) {
+  return toAsciiDigits(String(s || '')).trim().toLowerCase()
+    .replace(/[\u064B-\u0652\u0640]/g, '')
+    .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+}
+
+function digitsOnly(s) { return toAsciiDigits(s).replace(/\D/g, ''); }
+
+// ===== js/logic.js =====
+// منطق الحسابات النقي (بدون واجهة أو تخزين) — قابل للاختبار بـ node
+const KIND = {
+  custody: { key: 'custody', label: 'عهدة', verb: 'عهدة مع العامل', sign: 1 },
+  add: { key: 'add', label: 'إضافة', verb: 'مبلغ عليه', sign: 1 },
+  discount: { key: 'discount', label: 'خصم', verb: 'خصم', sign: -1 },
+  delivery: { key: 'delivery', label: 'تسليم', verb: 'تسليم', sign: -1 },
+  surplus: { key: 'surplus', label: 'زيادة', verb: 'زيادة مع العامل', sign: 1 },
+};
+
+const KIND_ORDER = ['custody', 'add', 'surplus', 'delivery', 'discount'];
+
+function emptyTotals() {
+  return { custody: 0, add: 0, surplus: 0, discount: 0, delivery: 0, balance: 0, count: 0 };
+}
+
+// الرصيد = العهدة + الإضافات - الخصومات - التسليمات  (كله بالقروش)
+function workerTotals(txs) {
+  const t = emptyTotals();
+  for (const tx of txs || []) {
+    if (!tx || tx.deleted_at) continue;
+    const k = tx.kind;
+    if (!KIND[k]) continue;
+    const p = Math.round(Number(tx.amount_p) || 0);
+    if (p <= 0) continue;
+    t[k] += p;
+    t.count += 1;
+  }
+  t.balance = t.custody + t.add + t.surplus - t.discount - t.delivery;
+  return t;
+}
+
+// صفوف الدفتر العام: كل عامل وإجمالياته
+function dayRows(employees, txs) {
+  const byEmp = new Map();
+  for (const tx of txs || []) {
+    if (!tx || tx.deleted_at) continue;
+    if (!byEmp.has(tx.employee_id)) byEmp.set(tx.employee_id, []);
+    byEmp.get(tx.employee_id).push(tx);
+  }
+  return (employees || []).map((e) => {
+    const list = byEmp.get(e.id) || [];
+    return { employee: e, totals: workerTotals(list), count: list.filter((x) => !x.deleted_at).length };
+  });
+}
+
+function sumBalances(rows) {
+  let total = 0;
+  let due = 0; // على العمال
+  let credit = 0; // لهم
+  for (const r of rows || []) {
+    const b = r.totals ? r.totals.balance : 0;
+    total += b;
+    if (b > 0) due += b;
+    else if (b < 0) credit += -b;
+  }
+  return { total, due, credit };
+}
+
+function validateAmount(piasters) {
+  if (piasters === null || piasters === undefined) return 'اكتب المبلغ الأول';
+  if (!Number.isFinite(piasters)) return 'المبلغ غير صحيح';
+  if (piasters <= 0) return 'المبلغ لازم يكون أكبر من صفر';
+  if (piasters > 999999999) return 'المبلغ كبير جداً';
+  return '';
+}
+
+// خطة الترحيل: بنرحّل المتبقي (سالب أو موجب) لكل عامل عنده حركة أو رصيد
+function carryOverPlan(rows) {
+  const items = [];
+  let total = 0;
+  for (const r of rows || []) {
+    const b = r.totals.balance;
+    if (!b) continue;
+    items.push({
+      employee_id: r.employee.id,
+      employee_name: r.employee.name,
+      amount_p: b,
+      custody_p: r.totals.custody,
+      add_p: r.totals.add,
+      surplus_p: r.totals.surplus,
+      discount_p: r.totals.discount,
+      delivery_p: r.totals.delivery,
+    });
+    total += b;
+  }
+  return { items, total, count: items.length };
+}
+
+// ملخص الدفتر الشهري: إجمالي كل عامل في كل شهر
+function monthlySummary(items) {
+  const map = new Map();
+  for (const it of items || []) {
+    if (!it) continue;
+    const mk = String(it.business_date).slice(0, 7);
+    const key = mk + '|' + it.employee_id;
+    if (!map.has(key)) {
+      map.set(key, {
+        month: mk, employee_id: it.employee_id, employee_name: it.employee_name,
+        total_p: 0, days: [],
+      });
+    }
+    const row = map.get(key);
+    row.total_p += Math.round(Number(it.amount_p) || 0);
+    row.days.push({
+      business_date: it.business_date,
+      amount_p: Math.round(Number(it.amount_p) || 0),
+    });
+  }
+  const out = [...map.values()];
+  for (const r of out) r.days.sort((a, b) => a.business_date.localeCompare(b.business_date));
+  out.sort((a, b) => a.employee_name.localeCompare(b.employee_name, 'ar'));
+  return out;
+}
+
+function monthTotals(summary, month) {
+  let total = 0;
+  const workers = new Set();
+  for (const r of summary || []) {
+    if (month && r.month !== month) continue;
+    total += r.total_p;
+    workers.add(r.employee_id);
+  }
+  return { total, workers: workers.size };
+}
+
+function availableMonths(items) {
+  const set = new Set();
+  for (const it of items || []) if (it && it.business_date) set.add(String(it.business_date).slice(0, 7));
+  return [...set].sort().reverse();
+}
+
+// تعارض التعديل: لو النسخة على السيرفر أحدث من اللي معانا
+function hasConflict(localVersion, serverVersion) {
+  return Number(serverVersion) > Number(localVersion);
+}
+
+function sortTx(list) {
+  return [...(list || [])].sort((a, b) => {
+    const t = String(b.occurred_at || b.created_at || '').localeCompare(String(a.occurred_at || a.created_at || ''));
+    if (t !== 0) return t;
+    return String(b.created_at || '').localeCompare(String(a.created_at || ''));
+  });
+}
+
+function activeTx(txs) {
+  return (txs || []).filter((t) => !t.deleted_at);
+}
+
+// ===== js/config.js =====
+// إعدادات الاتصال بقاعدة البيانات السحابية (Supabase).
+const CONFIG = {
+  supabaseUrl: 'https://mpsxcncywfjlthlokxqk.supabase.co',
+  supabaseAnonKey: 'sb_publishable_LS4TNjRenbe9TNF1H5sLDw_JFXNTz7U',
+  appVersion: '1.0.0',
+};
+
+const CLOUD_READY = !!(CONFIG.supabaseUrl && CONFIG.supabaseAnonKey);
+
+// ===== js/cloud.js =====
+// طبقة الاتصال بـ Supabase (Auth + REST + RPC) من غير أي مكتبات خارجية
+
+
+const SESSION_KEY = 'cloud_session';
+
+const ERROR_AR = {
+  conflict: 'العملية دي اتعدلت من جهاز تاني. اقفل الشاشة وافتحها تاني وشوف آخر نسخة.',
+  day_closed: 'اليوم ده مرحّل ومقفول — التعديل يحتاج صلاحية المدير.',
+  edit_not_allowed: 'مالكش صلاحية تعديل العمليات. كلم المدير.',
+  delete_not_allowed: 'مالكش صلاحية حذف العمليات. كلم المدير.',
+  not_allowed: 'مش مسموح لك بالعملية دي.',
+  already_carried: 'اليوم ده اترحّل قبل كده.',
+  no_session: 'مفيش يوم مفتوح بالتاريخ ده.',
+  transfer_only_manager: 'الترحيل من صلاحيات المدير.',
+  already_bootstrapped: 'التطبيق متسجل بالفعل على حساب سوبر ماركت.',
+  bad_login: 'اسم المستخدم أو كلمة السر غلط.',
+  user_exists: 'اسم المستخدم ده موجود بالفعل.',
+  weak_password: 'كلمة السر لازم 6 حروف أو أرقام على الأقل.',
+  bad_username: 'اسم المستخدم لازم حروف إنجليزي صغيرة أو أرقام (3 إلى 20).',
+  not_manager: 'العملية دي للمدير فقط.',
+  session_dead: 'الجلسة انتهت — الدفتر مش مربوط بالسحابة. البيانات اللي على الجهاز محفوظة.',
+  confirm_mismatch: 'اسم السوبر ماركت مش مطابق.',
+  nothing_to_carry: 'مفيش أرصدة تترحّل.',
+};
+
+function cloudMessage(err) {
+  const raw = String((err && err.message) || err || '');
+  for (const code of Object.keys(ERROR_AR)) {
+    if (raw.includes(code)) return ERROR_AR[code];
+  }
+  if (/Failed to fetch|NetworkError|Load failed|network/i.test(raw)) return 'مفيش اتصال بالإنترنت — العملية محفوظة على الجهاز وهتتزامن لما النت يرجع.';
+  return raw || 'حصل خطأ غير متوقع';
+}
+
+const cloud = {
+  configured: CLOUD_READY,
+  session: null,
+  onAuthLost: null,
+
+  async loadSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      this.session = raw ? JSON.parse(raw) : null;
+    } catch (e) { this.session = null; }
+    return this.session;
+  },
+
+  saveSession(s) {
+    this.session = s;
+    if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+    else localStorage.removeItem(SESSION_KEY);
+  },
+
+  async token() {
+    if (!this.session) throw new Error('not_allowed');
+    const now = Math.floor(Date.now() / 1000);
+    if (this.session.expires_at && this.session.expires_at - 90 > now) return this.session.access_token;
+    if (!this.session.refresh_token) throw new Error('bad_login');
+    const res = await fetch(CONFIG.supabaseUrl + '/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: CONFIG.supabaseAnonKey },
+      body: JSON.stringify({ refresh_token: this.session.refresh_token }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.access_token) {
+      this.saveSession(null);
+      if (this.onAuthLost) this.onAuthLost();
+      throw new Error('bad_login');
+    }
+    this.saveSession({
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+      expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
+      user_id: (data.user && data.user.id) || this.session.user_id,
+    });
+    return data.access_token;
+  },
+
+  async signIn(username, password) {
+    const email = username + '@ledger.local';
+    const res = await fetch(CONFIG.supabaseUrl + '/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: CONFIG.supabaseAnonKey },
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.access_token) {
+      throw new Error(/invalid/i.test(JSON.stringify(data)) ? 'bad_login' : (data.msg || data.error_description || 'bad_login'));
+    }
+    this.saveSession({
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+      expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
+      user_id: data.user && data.user.id,
+    });
+    return data.user;
+  },
+
+  async signOut() {
+    try {
+      const t = await this.token();
+      await fetch(CONFIG.supabaseUrl + '/auth/v1/logout', {
+        method: 'POST',
+        headers: { apikey: CONFIG.supabaseAnonKey, Authorization: 'Bearer ' + t },
+      });
+    } catch (e) { /* مش مشكلة */ }
+    this.saveSession(null);
+  },
+
+  async rest(path, opts = {}) {
+    let token = null;
+    try { token = await this.token(); } catch (e) { if (!opts.allowAnon) throw e; }
+    const headers = {
+      apikey: CONFIG.supabaseAnonKey,
+      'Content-Type': 'application/json',
+    };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    if (opts.prefer) headers.Prefer = opts.prefer;
+    const res = await fetch(CONFIG.supabaseUrl + '/rest/v1/' + path, {
+      method: opts.method || 'GET',
+      headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+    });
+    const text = await res.text();
+    let data = null;
+    if (text) { try { data = JSON.parse(text); } catch (e) { data = text; } }
+    if (!res.ok) {
+      if (res.status === 401) throw new Error('session_dead');
+      const msg = (data && (data.message || data.hint || data.details)) || ('HTTP ' + res.status);
+      throw new Error(msg);
+    }
+    return data;
+  },
+
+  async rpc(name, args, opts = {}) {
+    return this.rest('rpc/' + name, { method: 'POST', body: args || {}, allowAnon: !!opts.allowAnon });
+  },
+};
+
+// ===== js/db.js =====
+// تخزين محلي دائم (IndexedDB) — بيشتغل أوفلاين وبيحفظ كل حاجة
+const DB_NAME = 'supermarket-ledger';
+const DB_VER = 1;
+const STORES = [
+  'kv', 'employees', 'sessions', 'transactions', 'transfers', 'transfer_items',
+  'audit', 'outbox', 'users',
+];
+
+let dbp = null;
+
+function open() {
+  if (dbp) return dbp;
+  dbp = new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      for (const name of STORES) {
+        if (!db.objectStoreNames.contains(name)) {
+          const os = db.createObjectStore(name, { keyPath: name === 'kv' ? 'k' : 'id' });
+          if (name === 'transactions') {
+            os.createIndex('by_session', 'session_id');
+            os.createIndex('by_employee', 'employee_id');
+            os.createIndex('by_date', 'business_date');
+          }
+          if (name === 'transfer_items') {
+            os.createIndex('by_month', 'month');
+            os.createIndex('by_employee', 'employee_id');
+          }
+          if (name === 'audit') os.createIndex('by_at', 'at');
+          if (name === 'sessions') os.createIndex('by_date', 'business_date');
+        }
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return dbp;
+}
+
+function tx(store, mode) {
+  return open().then((db) => db.transaction(store, mode).objectStore(store));
+}
+
+function wrap(request) {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function put(store, row) {
+  const os = await tx(store, 'readwrite');
+  await wrap(os.put(row));
+  return row;
+}
+
+async function putMany(store, rows) {
+  if (!rows || !rows.length) return;
+  const db = await open();
+  await new Promise((resolve, reject) => {
+    const t = db.transaction(store, 'readwrite');
+    const os = t.objectStore(store);
+    for (const r of rows) os.put(r);
+    t.oncomplete = () => resolve();
+    t.onerror = () => reject(t.error);
+  });
+}
+
+async function get(store, id) {
+  const os = await tx(store, 'readonly');
+  return wrap(os.get(id));
+}
+
+async function all(store) {
+  const os = await tx(store, 'readonly');
+  return wrap(os.getAll());
+}
+
+async function del(store, id) {
+  const os = await tx(store, 'readwrite');
+  await wrap(os.delete(id));
+}
+
+async function clearStore(store) {
+  const os = await tx(store, 'readwrite');
+  await wrap(os.clear());
+}
+
+async function clearAll() {
+  for (const s of STORES) await clearStore(s);
+}
+
+async function getKV(k, fallback) {
+  const row = await get('kv', k);
+  return row ? row.v : fallback;
+}
+
+async function setKV(k, v) {
+  return put('kv', { k, v });
+}
+
+// نسخة احتياطية كاملة من الجهاز
+async function exportAll() {
+  const out = { app: 'supermarket-ledger', version: 1, exported_at: new Date().toISOString(), data: {} };
+  for (const s of STORES) out.data[s] = await all(s);
+  return out;
+}
+
+async function importAll(payload) {
+  if (!payload || payload.app !== 'supermarket-ledger' || !payload.data) {
+    throw new Error('الملف ده مش نسخة احتياطية للتطبيق');
+  }
+  const counts = {};
+  for (const s of STORES) {
+    const rows = payload.data[s];
+    if (!Array.isArray(rows)) continue;
+    await putMany(s, rows);
+    counts[s] = rows.length;
+  }
+  return counts;
+}
+
+// كتابة ذرّية على أكثر من store في نفس المعاملة
+async function writeAtomic(map) {
+  const db = await open();
+  await new Promise((resolve, reject) => {
+    const stores = Object.keys(map);
+    const t = db.transaction(stores, 'readwrite');
+    for (const s of stores) {
+      const os = t.objectStore(s);
+      for (const r of map[s] || []) os.put(r);
+    }
+    t.oncomplete = () => resolve();
+    t.onerror = () => reject(t.error);
+    t.onabort = () => reject(t.error || new Error('write aborted'));
+  });
+}
+
+// ===== js/store.js =====
+// الحالة والعمليات: كل حاجة بتتكتب محلياً الأول وبعدين تتزامن مع السحابة
+const db = { put, putMany, get, all, del, clearStore, clearAll, getKV, setKV, exportAll, importAll, writeAtomic };
+
+
+
+
+
+const state = {
+  ready: false,
+  cloudConfigured: CLOUD_READY,
+  online: typeof navigator !== 'undefined' ? navigator.onLine : true,
+  shop: null,
+  profile: null,
+  loggedIn: false,
+  businessDate: todayISO(),
+  viewDate: todayISO(),
+  session: null,
+  employees: [],
+  sessions: [],
+  transactions: [],
+  transfers: [],
+  transferItems: [],
+  audit: [],
+  outbox: [],
+  users: [],
+  syncing: false,
+  lastSyncAt: null,
+  syncError: '',
+  notices: [],
+  deviceId: '',
+  localMode: !CLOUD_READY,
+  sessionDead: false,
+  ui: {},
+};
+
+const listeners = new Set();
+function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+function emit() { for (const fn of listeners) { try { fn(); } catch (e) { console.error(e); } } }
+
+function notice(text, kind) {
+  const item = { id: uid(), text, kind: kind || 'info', at: Date.now() };
+  state.notices.push(item);
+  emit();
+  setTimeout(() => dismissNotice(item.id), 6000);
+}
+function dismissNotice(id) {
+  state.notices = state.notices.filter((n) => n.id !== id);
+  emit();
+}
+
+// ---------- تحميل البيانات المحلية ----------
+async function loadLocal() {
+  const [employees, sessions, transactions, transfers, transferItems, audit, outbox, users] = await Promise.all([
+    db.all('employees'), db.all('sessions'), db.all('transactions'),
+    db.all('transfers'), db.all('transfer_items'), db.all('audit'), db.all('outbox'), db.all('users'),
+  ]);
+  state.employees = employees;
+  state.sessions = sessions;
+  state.transactions = transactions;
+  state.transfers = transfers;
+  state.transferItems = transferItems;
+  state.audit = audit;
+  state.outbox = outbox;
+  state.users = users;
+}
+
+async function init() {
+  state.deviceId = (await db.getKV('device_id', null)) || '';
+  if (!state.deviceId) {
+    state.deviceId = uid();
+    await db.setKV('device_id', state.deviceId);
+  }
+  state.shop = await db.getKV('shop', null);
+  if (CLOUD_READY) await cloud.loadSession();
+  cloud.onAuthLost = () => { state.loggedIn = false; state.profile = null; emit(); };
+
+  await loadLocal();
+  const savedProfile = await db.getKV('profile', null);
+  const sessionOk = !CLOUD_READY || !!cloud.session;
+  if (savedProfile && sessionOk && state.shop) {
+    state.profile = savedProfile;
+    state.loggedIn = true;
+    await afterLogin();
+  } else if (savedProfile && state.shop && CLOUD_READY) {
+    // جلسة السحابة انتهت: نفتح الدفتر بالبيانات المحلية ونعرض بانر «الجلسة انتهت».
+    state.profile = savedProfile;
+    state.loggedIn = true;
+    await afterLogin();
+    state.sessionDead = true;
+    emit();
+  }
+  state.ready = true;
+  emit();
+  if (state.loggedIn && CLOUD_READY) startPolling();
+}
+
+async function afterLogin() {
+  state.businessDate = todayISO();
+  if (!state.viewDate || state.viewDate > state.businessDate) state.viewDate = state.businessDate;
+  if (CLOUD_READY) {
+    try { await pullAll(true); } catch (e) { state.syncError = cloudMessage(e); }
+  }
+  await ensureSession(state.businessDate, true);
+  await refreshOutbox();
+  emit();
+  if (CLOUD_READY) { flushOutbox(); }
+}
+
+// ---------- الدخول والحسابات ----------
+async function hashPass(password, salt) {
+  const text = salt + '|' + password;
+  if (globalThis.crypto && crypto.subtle) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  let h = 0;
+  for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) | 0;
+  return 'h' + (h >>> 0).toString(16);
+}
+
+function validUsername(u) { return /^[a-z0-9_.]{3,20}$/.test(String(u || '').trim().toLowerCase()); }
+
+async function setupShop({ shopName, managerName, username, password }) {
+  const uname = String(username || '').trim().toLowerCase();
+  if (!shopName || !String(shopName).trim()) throw new Error('اكتب اسم السوبر ماركت');
+  if (!managerName || !String(managerName).trim()) throw new Error('اكتب اسم المدير');
+  if (!validUsername(uname)) throw new Error('اسم المستخدم لازم حروف إنجليزي صغيرة أو أرقام (3 إلى 20)');
+  if (String(password || '').length < 6) throw new Error('كلمة السر لازم 6 حروف أو أرقام على الأقل');
+
+  if (CLOUD_READY) {
+    await cloud.rpc('bootstrap_shop', {
+      p_shop_name: String(shopName).trim(),
+      p_username: uname,
+      p_password: String(password),
+      p_display_name: String(managerName).trim(),
+    }, { allowAnon: true });
+    await cloud.signIn(uname, password);
+    await pullAll(true);
+    const prof = state.profile || (await cloud.rest('profiles?select=*&id=eq.' + cloud.session.user_id))[0];
+    const mapped = mapProfile(prof);
+    state.profile = mapped;
+    state.shop = { id: mapped.supermarket_id, name: String(shopName).trim() };
+    await db.setKV('profile', mapped);
+    await db.setKV('shop', state.shop);
+  } else {
+    const shop = { id: uid(), name: String(shopName).trim() };
+    const salt = uid().slice(0, 12);
+    const pass = await hashPass(String(password), salt);
+    const user = {
+      id: uid(), username: uname, name: String(managerName).trim(), role: 'manager',
+      salt, pass, canEdit: true, canDelete: true, canTransfer: true, active: true,
+    };
+    await db.writeAtomic({ kv: [
+      { k: 'shop', v: shop },
+      { k: 'users', v: null },
+    ] });
+    await db.setKV('shop', shop);
+    await db.put('users', user);
+    state.shop = shop;
+    state.users = [user];
+    state.profile = { id: user.id, username: uname, name: user.name, role: 'manager', supermarket_id: shop.id, canEdit: true, canDelete: true, canTransfer: true };
+    await db.setKV('profile', state.profile);
+  }
+  state.loggedIn = true;
+  await afterLogin();
+  return true;
+}
+
+async function login(username, password) {
+  const uname = String(username || '').trim().toLowerCase();
+  if (!uname || !password) throw new Error('اكتب اسم المستخدم وكلمة السر');
+  if (CLOUD_READY) {
+    await cloud.signIn(uname, password);
+    const rows = await cloud.rest('profiles?select=*&id=eq.' + cloud.session.user_id);
+    if (!rows || !rows.length) throw new Error('الحساب ده مش متسجل في الدفتر — كلم المدير');
+    const prof = mapProfile(rows[0]);
+    if (prof.active === false) throw new Error('الحساب ده متوقف — كلم المدير');
+    state.profile = prof;
+    await db.setKV('profile', prof);
+    const shops = await cloud.rest('supermarkets?select=*&id=eq.' + prof.supermarket_id);
+    if (shops && shops[0]) {
+      state.shop = { id: shops[0].id, name: shops[0].name };
+      await db.setKV('shop', state.shop);
+    }
+  } else {
+    const users = await db.all('users');
+    const u = users.find((x) => norm(x.username) === norm(uname));
+    if (!u) throw new Error('مفيش حساب بالاسم ده على الجهاز');
+    if (u.active === false) throw new Error('الحساب ده متوقف');
+    const h = await hashPass(String(password), u.salt);
+    if (h !== u.pass) throw new Error('كلمة السر غلط');
+    state.profile = {
+      id: u.id, username: u.username, name: u.name, role: u.role, supermarket_id: state.shop && state.shop.id,
+      canEdit: u.canEdit !== false, canDelete: u.role === 'manager' || u.canDelete === true,
+      canTransfer: u.role === 'manager' || u.canTransfer === true, active: true,
+    };
+    await db.setKV('profile', state.profile);
+  }
+  state.loggedIn = true;
+  await afterLogin();
+  return true;
+}
+
+async function logout() {
+  stopPolling();
+  state.loggedIn = false;
+  state.profile = null;
+  await db.setKV('profile', null);
+  if (CLOUD_READY) await cloud.signOut();
+  emit();
+}
+
+function can(action) {
+  const p = state.profile;
+  if (!p) return false;
+  if (p.role === 'manager') return true;
+  if (action === 'edit') return p.canEdit !== false;
+  if (action === 'delete') return p.canDelete === true;
+  if (action === 'transfer') return p.canTransfer === true;
+  if (action === 'manageUsers' || action === 'reopen' || action === 'deleteWorker' || action === 'reorder') return false;
+  return true;
+}
+
+// ---------- الجلسات (أيام العمل) ----------
+function sessionsOf(date) {
+  return state.sessions.filter((s) => s.business_date === date).sort((a, b) => (a.seq || 1) - (b.seq || 1));
+}
+
+function currentSession(date) {
+  const list = sessionsOf(date);
+  const open = list.filter((s) => s.status === 'open');
+  if (open.length) return open[open.length - 1];
+  return list.length ? list[list.length - 1] : null;
+}
+
+async function ensureSession(date, create = true) {
+  const existing = currentSession(date);
+  if (existing && existing.status === 'open') {
+    state.session = existing;
+    return existing;
+  }
+  if (!create) {
+    state.session = existing;
+    return existing;
+  }
+  if (CLOUD_READY && navigator.onLine) {
+    const row = await cloud.rpc('ensure_session', { p_date: date });
+    const mapped = mapSession(row);
+    await db.put('sessions', mapped);
+    state.sessions = state.sessions.filter((s) => s.id !== mapped.id).concat([mapped]);
+    state.session = mapped;
+    emit();
+    return mapped;
+  }
+  if (CLOUD_READY && !navigator.onLine) {
+    state.session = existing;
+    return existing;
+  }
+  // وضع محلي
+  const seq = (sessionsOf(date).reduce((m, s) => Math.max(m, s.seq || 1), 0)) + 1;
+  const row = {
+    id: uid(), supermarket_id: state.shop && state.shop.id, business_date: date, seq,
+    status: 'open', opened_at: new Date().toISOString(), closed_at: null, closed_by_name: null,
+    updated_at: new Date().toISOString(),
+  };
+  await db.put('sessions', row);
+  state.sessions.push(row);
+  state.session = row;
+  emit();
+  return row;
+}
+
+function isDayOpen() { return !!(state.session && state.session.status === 'open'); }
+function canWriteDay() { return isDayOpen() || (state.profile && state.profile.role === 'manager'); }
+
+// ---------- العمليات المالية ----------
+function txOfSession(sessionId) {
+  return state.transactions.filter((t) => t.session_id === sessionId);
+}
+
+function rowsForSession(sessionId) {
+  return dayRows(employeesInOrder(), txOfSession(sessionId));
+}
+
+// ترتيب العمال: ترتيب يدوي محفوظ (sort_order) وبعده الأقدم إنشاءً
+function employeesInOrder() {
+  return state.employees
+    .filter((e) => !e.deleted_at)
+    .slice()
+    .sort((a, b) => (Number(a.sort_order || 0) - Number(b.sort_order || 0))
+      || String(a.created_at || '').localeCompare(String(b.created_at || ''))
+      || String(a.name).localeCompare(String(b.name), 'ar'));
+}
+
+// تحريك عامل لأعلى/لأسفل في الترتيب — الترتيب بيتزامن مع كل الأجهزة
+async function moveEmployee(id, dir) {
+  if (!can('reorder')) throw new Error('ترتيب العمال من صلاحيات المدير');
+  const list = employeesInOrder();
+  const idx = list.findIndex((e) => e.id === id);
+  if (idx < 0) throw new Error('العامل مش موجود');
+  const swap = dir === 'up' ? idx - 1 : idx + 1;
+  if (swap < 0 || swap >= list.length) return false;
+  const a = list[idx];
+  const b = list[swap];
+  const ao = Number(a.sort_order || 0);
+  const bo = Number(b.sort_order || 0);
+  // لو الاتنين بنفس الرقم (بيانات قديمة) نعيد ترقيم القائمة كلها الأول
+  const base = (ao === bo) ? list.map((e, i) => ({ ...e, sort_order: i + 1 })) : list.slice();
+  if (ao === bo) {
+    for (const e of base) {
+      await db.put('employees', e);
+      state.employees = state.employees.map((x) => (x.id === e.id ? e : x));
+      if (CLOUD_READY) await enqueue('emp.save', empPayload(e));
+    }
+  }
+  const now = new Date().toISOString();
+  const first = { ...state.employees.find((e) => e.id === a.id), sort_order: Number(b.sort_order || 0), updated_at: now };
+  const second = { ...state.employees.find((e) => e.id === b.id), sort_order: Number(a.sort_order || 0), updated_at: now };
+  if (ao === bo) { first.sort_order = swap + 1; second.sort_order = idx + 1; }
+  for (const row of [first, second]) {
+    await db.put('employees', row);
+    state.employees = state.employees.map((x) => (x.id === row.id ? row : x));
+    if (CLOUD_READY) await enqueue('emp.save', empPayload(row));
+  }
+  emit();
+  return true;
+}
+
+function txForEmployee(employeeId, sessionId) {
+  return sortTx(state.transactions.filter((t) => t.employee_id === employeeId && t.session_id === sessionId));
+}
+
+async function addTransaction({ employeeId, kind, amountP, note, occurredAt }) {
+  if (!canWriteDay()) throw new Error('اليوم مرحّل ومقفول — التعديل يحتاج صلاحية المدير');
+  const err = validateAmount(amountP);
+  if (err) throw new Error(err);
+  if (!employeeId) throw new Error('اختار العامل');
+  if (!['custody', 'add', 'surplus', 'discount', 'delivery'].includes(kind)) throw new Error('نوع العملية غير صحيح');
+  const session = state.session;
+  if (!session) throw new Error('مفيش يوم مفتوح');
+  const now = new Date().toISOString();
+  const row = {
+    id: uid(),
+    supermarket_id: state.shop && state.shop.id,
+    session_id: session.id,
+    employee_id: employeeId,
+    kind,
+    amount_p: Math.round(amountP),
+    note: String(note || '').trim(),
+    occurred_at: occurredAt || now,
+    business_date: session.business_date,
+    created_by_name: state.profile.name,
+    created_at: now,
+    updated_at: now,
+    updated_by_name: '',
+    version: 1,
+    deleted_at: null,
+    delete_reason: '',
+    deleted_by_name: '',
+    _pending: CLOUD_READY,
+  };
+  await db.put('transactions', row);
+  state.transactions.push(row);
+  await pushLocalAudit('insert', 'transaction', row.id, null,
+    { amount: row.amount_p / 100, kind: row.kind, employee_id: row.employee_id, note: row.note });
+  if (CLOUD_READY) await enqueue('tx.save', txPayload(row, 0));
+  emit();
+  return row;
+}
+
+async function updateTransaction(id, { kind, amountP, note }) {
+  if (!can('edit')) throw new Error('مالكش صلاحية تعديل العمليات');
+  if (!canWriteDay()) throw new Error('اليوم مرحّل ومقفول');
+  const row = state.transactions.find((t) => t.id === id);
+  if (!row) throw new Error('العملية مش موجودة');
+  const err = validateAmount(amountP);
+  if (err) throw new Error(err);
+  const expected = row.version || 1;
+  const next = {
+    ...row, kind, amount_p: Math.round(amountP), note: String(note || '').trim(),
+    updated_at: new Date().toISOString(), updated_by_name: state.profile.name,
+    version: expected + 1, _pending: CLOUD_READY,
+  };
+  await db.put('transactions', next);
+  state.transactions = state.transactions.map((t) => (t.id === id ? next : t));
+  await pushLocalAudit('update', 'transaction', id,
+    { amount: row.amount_p / 100, kind: row.kind, note: row.note, employee_id: row.employee_id },
+    { amount: next.amount_p / 100, kind: next.kind, note: next.note, employee_id: next.employee_id });
+  if (CLOUD_READY) await enqueue('tx.save', txPayload(next, expected));
+  emit();
+  return next;
+}
+
+async function deleteTransaction(id, reason) {
+  if (!can('delete')) throw new Error('مالكش صلاحية حذف العمليات');
+  if (!canWriteDay()) throw new Error('اليوم مرحّل ومقفول');
+  const row = state.transactions.find((t) => t.id === id);
+  if (!row) throw new Error('العملية مش موجودة');
+  const expected = row.version || 1;
+  const now = new Date().toISOString();
+  const next = {
+    ...row, deleted_at: now, deleted_by_name: state.profile.name,
+    delete_reason: String(reason || '').trim(), updated_at: now,
+    version: expected + 1, _pending: CLOUD_READY,
+  };
+  await db.put('transactions', next);
+  state.transactions = state.transactions.map((t) => (t.id === id ? next : t));
+  await pushLocalAudit('delete', 'transaction', id,
+    { amount: row.amount_p / 100, kind: row.kind, employee_id: row.employee_id },
+    { amount: row.amount_p / 100, kind: row.kind, employee_id: row.employee_id, delete_reason: next.delete_reason });
+  if (CLOUD_READY) await enqueue('tx.save', txPayload(next, expected, true));
+  emit();
+  return next;
+}
+
+function txPayload(row, expectedVersion, isDelete) {
+  return {
+    id: row.id,
+    session_id: row.session_id,
+    employee_id: row.employee_id,
+    kind: row.kind,
+    amount: Math.round(row.amount_p) / 100,
+    note: row.note || '',
+    occurred_at: row.occurred_at,
+    business_date: row.business_date,
+    expected_version: expectedVersion,
+    deleted: !!isDelete,
+    delete_reason: row.delete_reason || '',
+  };
+}
+
+// ---------- العمال ----------
+async function addEmployee(name) {
+  const clean = String(name || '').trim();
+  if (!clean) throw new Error('اكتب اسم العامل');
+  if (state.employees.some((e) => !e.deleted_at && norm(e.name) === norm(clean))) {
+    throw new Error('فيه عامل بنفس الاسم بالفعل');
+  }
+  const now = new Date().toISOString();
+  const nextOrder = state.employees.filter((e) => !e.deleted_at)
+    .reduce((m, e) => Math.max(m, Number(e.sort_order || 0)), 0) + 1;
+  const row = {
+    id: uid(), supermarket_id: state.shop && state.shop.id, name: clean,
+    sort_order: nextOrder,
+    active: true, deleted_at: null, created_at: now, updated_at: now,
+    created_by_name: state.profile.name, _pending: CLOUD_READY,
+  };
+  await db.put('employees', row);
+  state.employees.push(row);
+  await pushLocalAudit('employee_insert', 'employee', row.id, null, { name: row.name });
+  if (CLOUD_READY) await enqueue('emp.save', empPayload(row));
+  emit();
+  return row;
+}
+
+async function renameEmployee(id, name) {
+  const clean = String(name || '').trim();
+  if (!clean) throw new Error('اكتب اسم العامل');
+  const row = state.employees.find((e) => e.id === id);
+  if (!row) throw new Error('العامل مش موجود');
+  if (state.employees.some((e) => e.id !== id && !e.deleted_at && norm(e.name) === norm(clean))) {
+    throw new Error('فيه عامل بنفس الاسم بالفعل');
+  }
+  const next = { ...row, name: clean, updated_at: new Date().toISOString(), _pending: CLOUD_READY };
+  await db.put('employees', next);
+  state.employees = state.employees.map((e) => (e.id === id ? next : e));
+  await pushLocalAudit('employee_update', 'employee', id, { name: row.name }, { name: next.name });
+  if (CLOUD_READY) await enqueue('emp.save', empPayload(next));
+  emit();
+  return next;
+}
+
+async function setEmployeeActive(id, active) {
+  const row = state.employees.find((e) => e.id === id);
+  if (!row) throw new Error('العامل مش موجود');
+  const next = { ...row, active: !!active, updated_at: new Date().toISOString(), _pending: CLOUD_READY };
+  await db.put('employees', next);
+  state.employees = state.employees.map((e) => (e.id === id ? next : e));
+  if (CLOUD_READY) await enqueue('emp.save', empPayload(next));
+  emit();
+  return next;
+}
+
+async function deleteEmployee(id, reason) {
+  if (!can('deleteWorker')) throw new Error('حذف العمال من صلاحيات المدير');
+  const row = state.employees.find((e) => e.id === id);
+  if (!row) throw new Error('العامل مش موجود');
+  const next = {
+    ...row, deleted_at: new Date().toISOString(), active: false,
+    updated_at: new Date().toISOString(), delete_reason: String(reason || '').trim(), _pending: CLOUD_READY,
+  };
+  await db.put('employees', next);
+  state.employees = state.employees.map((e) => (e.id === id ? next : e));
+  await pushLocalAudit('employee_delete', 'employee', id, { name: row.name }, { name: next.name });
+  if (CLOUD_READY) await enqueue('emp.save', empPayload(next));
+  emit();
+  return next;
+}
+
+function empPayload(row) {
+  return {
+    id: row.id, name: row.name, active: row.active,
+    sort_order: Number(row.sort_order || 0),
+    deleted: !!row.deleted_at, delete_reason: row.delete_reason || '',
+  };
+}
+
+// ---------- الترحيل ----------
+async function carryOver() {
+  const date = state.viewDate;
+  const session = currentSession(date);
+  if (!session) throw new Error('مفيش يوم مفتوح بالتاريخ ده');
+  if (session.status !== 'open') throw new Error('اليوم ده اترحّل قبل كده');
+  const rows = rowsForSession(session.id);
+  const plan = carryOverPlan(rows);
+  if (!plan.items.length) throw new Error('مفيش أرصدة تترحّل — كل العمال مصفّرين');
+
+  if (CLOUD_READY) {
+    if (!navigator.onLine) throw new Error('الترحيل محتاج إنترنت');
+    await flushOutbox();
+    const left = await db.all('outbox');
+    if (left.length) throw new Error('فيه ' + left.length + ' عملية لسه ما اتزامنتش — لازم تتزامن الأول قبل الترحيل');
+    const res = await cloud.rpc('carry_over_day', { p_date: date });
+    await pullAll(true);
+    state.viewDate = date;
+    emit();
+    return res;
+  }
+
+  // ترحيل محلي (كل الخطوات مع بعض أو مفيش حاجة)
+  const now = new Date().toISOString();
+  const transfer = {
+    id: uid(), supermarket_id: state.shop && state.shop.id, session_id: session.id,
+    business_date: date, total_p: plan.total, employees_count: plan.count,
+    created_at: now, created_by_name: state.profile.name, updated_at: now,
+  };
+  const items = plan.items.map((it) => ({
+    id: uid(), transfer_id: transfer.id, supermarket_id: transfer.supermarket_id,
+    employee_id: it.employee_id, employee_name: it.employee_name, amount_p: it.amount_p,
+    custody_p: it.custody_p, add_p: it.add_p, discount_p: it.discount_p, delivery_p: it.delivery_p,
+    business_date: date, month: date.slice(0, 7), updated_at: now,
+  }));
+  const closed = {
+    ...session, status: 'closed', closed_at: now, closed_by_name: state.profile.name, updated_at: now,
+  };
+  const nextSeq = sessionsOf(date).reduce((m, s) => Math.max(m, s.seq || 1), 0) + 1;
+  const newSession = {
+    id: uid(), supermarket_id: state.shop && state.shop.id, business_date: date, seq: nextSeq,
+    status: 'open', opened_at: now, closed_at: null, closed_by_name: null, updated_at: now,
+  };
+  const auditRows = [
+    auditRow('transfer', 'session', session.id, null, { total_p: plan.total, count: plan.count }),
+    auditRow('session.close', 'session', session.id, { status: 'open' }, { status: 'closed' }),
+  ];
+  await db.writeAtomic({
+    transfers: [transfer], transfer_items: items, sessions: [closed, newSession], audit: auditRows,
+  });
+  state.transfers.push(transfer);
+  state.transferItems.push(...items);
+  state.sessions = state.sessions.map((s) => (s.id === session.id ? closed : s)).concat([newSession]);
+  state.audit.push(...auditRows);
+  state.session = newSession;
+  emit();
+  return { total_p: plan.total, count: plan.count, business_date: date };
+}
+
+async function reopenDay(date, reason) {
+  if (!can('reopen')) throw new Error('فتح يوم مرحّل من صلاحيات المدير');
+  if (!String(reason || '').trim()) throw new Error('اكتب سبب فتح اليوم');
+  const session = currentSession(date);
+  if (!session) throw new Error('مفيش يوم بالتاريخ ده');
+  if (CLOUD_READY) {
+    if (!navigator.onLine) throw new Error('العملية محتاجة إنترنت');
+    const res = await cloud.rpc('reopen_day', { p_date: date, p_session_id: session.id, p_reason: reason });
+    await pullAll(true);
+    await ensureSession(date, false);
+    emit();
+    return res;
+  }
+  const transfer = state.transfers.find((t) => t.session_id === session.id);
+  const now = new Date().toISOString();
+  const reopened = { ...session, status: 'open', closed_at: null, closed_by_name: null, updated_at: now };
+  const otherOpen = sessionsOf(date).filter((s) => s.id !== session.id && s.status === 'open')
+    .map((s) => ({ ...s, status: 'closed', closed_at: now, closed_by_name: state.profile.name + ' (قفل تلقائي)', updated_at: now }));
+  const auditRows = [auditRow('session.reopen', 'session', session.id, { status: session.status }, { status: 'open', reason })];
+  await db.writeAtomic({
+    sessions: [reopened, ...otherOpen],
+    transfers: transfer ? [{ ...transfer, _removed: true }] : [],
+    audit: auditRows,
+  });
+  if (transfer) {
+    await db.del('transfers', transfer.id);
+    for (const it of state.transferItems.filter((x) => x.transfer_id === transfer.id)) await db.del('transfer_items', it.id);
+    state.transfers = state.transfers.filter((t) => t.id !== transfer.id);
+    state.transferItems = state.transferItems.filter((t) => t.transfer_id !== transfer.id);
+  }
+  state.sessions = state.sessions.map((s) => {
+    if (s.id === session.id) return reopened;
+    const o = otherOpen.find((x) => x.id === s.id);
+    return o || s;
+  });
+  state.audit.push(...auditRows);
+  state.session = reopened;
+  emit();
+  return { ok: true };
+}
+
+async function pushLocalAudit(action, entity, entityId, before, after) {
+  if (CLOUD_READY) return null; // السيرفر بيسجل السجل بنفسه
+  const row = auditRow(action, entity, entityId, before, after);
+  await db.put('audit', row);
+  state.audit.push(row);
+  return row;
+}
+
+function auditRow(action, entity, entityId, before, after) {
+  return {
+    id: uid(), supermarket_id: state.shop && state.shop.id, actor_name: state.profile ? state.profile.name : '',
+    action, entity, entity_id: entityId, before_data: before, after_data: after,
+    at: new Date().toISOString(), updated_at: new Date().toISOString(), device: state.deviceId,
+  };
+}
+
+// ---------- طابور المزامنة ----------
+async function enqueue(type, payload) {
+  const op = { id: uid(), type, payload, created_at: new Date().toISOString(), tries: 0, status: 'pending', error: '' };
+  await db.put('outbox', op);
+  state.outbox.push(op);
+  flushOutbox();
+  return op;
+}
+
+async function refreshOutbox() {
+  state.outbox = await db.all('outbox');
+  return state.outbox;
+}
+
+let flushing = false;
+async function flushOutbox() {
+  if (!CLOUD_READY || flushing || !navigator.onLine || !cloud.session) return;
+  flushing = true;
+  state.syncing = true;
+  emit();
+  try {
+    const ops = (await db.all('outbox')).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+    for (const op of ops) {
+      if (op.status === 'conflict') continue;
+      try {
+        await runOp(op);
+        await db.del('outbox', op.id);
+      } catch (err) {
+        const msg = String((err && err.message) || '');
+        if (/conflict|day_closed|not_allowed|already_carried|not_manager|no_session/.test(msg)) {
+          op.status = 'conflict';
+          op.error = cloudMessage(err);
+          await db.put('outbox', op);
+          notice(op.error, 'error');
+        } else {
+          op.tries = (op.tries || 0) + 1;
+          op.error = cloudMessage(err);
+          await db.put('outbox', op);
+          throw err;
+        }
+      }
+    }
+    state.lastSyncAt = new Date().toISOString();
+    state.syncError = '';
+  } catch (err) {
+    state.syncError = cloudMessage(err);
+    if (String(err.message || '').includes('session_dead')) state.sessionDead = true;
+  } finally {
+    flushing = false;
+    state.syncing = false;
+    await refreshOutbox();
+    emit();
+  }
+}
+
+async function runOp(op) {
+  if (op.type === 'tx.save') {
+    const row = await cloud.rpc('save_transaction', { p: op.payload });
+    if (row && row.id) await applyServerTx(row);
+  } else if (op.type === 'emp.save') {
+    const row = await cloud.rpc('save_employee', { p: op.payload });
+    if (row && row.id) await applyServerEmployee(row);
+  } else if (op.type === 'session.ensure') {
+    const row = await cloud.rpc('ensure_session', { p_date: op.payload.date });
+    if (row && row.id) await applyServerSession(row);
+  }
+}
+
+function pendingCount() {
+  return state.outbox.filter((o) => o.status !== 'conflict').length;
+}
+function conflictCount() {
+  return state.outbox.filter((o) => o.status === 'conflict').length;
+}
+async function clearConflicts() {
+  const ops = await db.all('outbox');
+  for (const op of ops) if (op.status === 'conflict') await db.del('outbox', op.id);
+  await refreshOutbox();
+  await pullAll(true);
+  emit();
+}
+
+// ---------- السحب من السحابة ----------
+const VERBS = {
+  insert: 'سجّل عملية', update: 'عدّل عملية', delete: 'حذف عملية', restore: 'رجّع عملية',
+  transfer: 'رحّل اليوم للدفتر الشهري', 'session.reopen': 'فتح يوم مرحّل',
+  employee_insert: 'أضاف عامل', employee_update: 'عدّل عامل', employee_delete: 'حذف عامل',
+};
+
+function quickText(r) {
+  const after = r.after_data || {};
+  const before = r.before_data || {};
+  const emp = state.employees.find((e) => e.id === (after.employee_id || before.employee_id));
+  const amount = after.amount || before.amount;
+  const verb = VERBS[r.action] || r.action;
+  return (r.actor_name || 'مستخدم') + ' ' + verb + (amount ? ' ' + Number(amount).toFixed(2) : '') + (emp ? ' — ' + emp.name : '');
+}
+
+const CURSOR_TABLES = ['employees', 'sessions', 'transactions', 'transfers', 'transfer_items', 'audit'];
+// أسماء الجداول في السحابة مختلفة عن أسماء التخزين المحلي
+const REMOTE_TABLE = { sessions: 'daily_sessions', audit: 'audit_logs' };
+
+async function pullAll(full = false) {
+  if (!CLOUD_READY || !cloud.session) return;
+  if (!state.shop) return;
+  const shopId = state.shop.id;
+  const cursors = full ? {} : ((await db.getKV('cursors', {})) || {});
+  const next = { ...cursors };
+  let firstError = null;
+  for (const table of CURSOR_TABLES) {
+    const remote = REMOTE_TABLE[table] || table;
+    let since = cursors[table];
+    try {
+      for (let page = 0; page < 40; page++) {
+        let q = remote + '?select=*&supermarket_id=eq.' + shopId + '&order=updated_at.asc&limit=500';
+        if (since) q += '&updated_at=gt.' + encodeURIComponent(since);
+        const rows = await cloud.rest(q);
+        if (!rows || !rows.length) break;
+        await applyRows(table, rows);
+        since = rows[rows.length - 1].updated_at;
+        next[table] = since;
+        if (rows.length < 500) break;
+      }
+    } catch (err) {
+      if (!firstError) firstError = err;
+    }
+  }
+  await db.setKV('cursors', next);
+  await loadLocal();
+  state.session = currentSession(state.viewDate);
+  emit();
+  if (firstError) throw firstError;
+}
+
+async function applyRows(table, rows) {
+  if (table === 'transactions') {
+    for (const r of rows) await applyServerTx(r, false);
+    state.transactions = mergeById(state.transactions, rows.map(mapTx));
+  } else if (table === 'employees') {
+    state.employees = mergeById(state.employees, rows.map(mapEmployee));
+    await db.putMany('employees', rows.map(mapEmployee));
+  } else if (table === 'sessions') {
+    state.sessions = mergeById(state.sessions, rows.map(mapSession));
+    await db.putMany('sessions', rows.map(mapSession));
+  } else if (table === 'transfers') {
+    state.transfers = mergeById(state.transfers, rows.map(mapTransfer));
+    await db.putMany('transfers', rows.map(mapTransfer));
+  } else if (table === 'transfer_items') {
+    state.transferItems = mergeById(state.transferItems, rows.map(mapItem));
+    await db.putMany('transfer_items', rows.map(mapItem));
+  } else if (table === 'audit') {
+    const known = new Set(state.audit.map((a) => a.id));
+    const mapped = rows.map(mapAudit);
+    const fresh = mapped.filter((r) => !known.has(r.id) && state.profile && r.actor_name && r.actor_name !== state.profile.name
+      && (Date.now() - new Date(r.at).getTime()) < 90000);
+    state.audit = mergeById(state.audit, mapped);
+    await db.putMany('audit', mapped);
+    for (const r of fresh.slice(-2)) notice(quickText(r), 'info');
+  }
+}
+
+async function applyServerTx(r, write = true) {
+  const row = mapTx(r);
+  if (write) await db.put('transactions', row);
+  state.transactions = mergeById(state.transactions, [row]);
+  return row;
+}
+async function applyServerEmployee(r) {
+  const row = mapEmployee(r);
+  await db.put('employees', row);
+  state.employees = mergeById(state.employees, [row]);
+  return row;
+}
+async function applyServerSession(r) {
+  const row = mapSession(r);
+  await db.put('sessions', row);
+  state.sessions = mergeById(state.sessions, [row]);
+  return row;
+}
+
+function mergeById(current, incoming) {
+  const map = new Map(current.map((r) => [r.id, r]));
+  for (const r of incoming) map.set(r.id, r);
+  return [...map.values()];
+}
+
+function mapProfile(r) {
+  return {
+    id: r.id, username: r.username, name: r.display_name || r.username, role: r.role,
+    supermarket_id: r.supermarket_id, canEdit: r.can_edit !== false,
+    canDelete: r.can_delete === true, canTransfer: r.can_transfer === true, active: r.active !== false,
+  };
+}
+function mapTx(r) {
+  return {
+    id: r.id, supermarket_id: r.supermarket_id, session_id: r.session_id, employee_id: r.employee_id,
+    kind: r.kind, amount_p: Math.round(Number(r.amount) * 100), note: r.note || '',
+    occurred_at: r.occurred_at, business_date: r.business_date,
+    created_by_name: r.created_by_name || '', created_at: r.created_at,
+    updated_at: r.updated_at, updated_by_name: r.updated_by_name || '',
+    version: r.version || 1, deleted_at: r.deleted_at, delete_reason: r.delete_reason || '',
+    deleted_by_name: r.deleted_by_name || '', _pending: false,
+  };
+}
+function mapEmployee(r) {
+  return {
+    id: r.id, supermarket_id: r.supermarket_id, name: r.name, active: r.active !== false,
+    sort_order: Number(r.sort_order || 0),
+    deleted_at: r.deleted_at, created_at: r.created_at, updated_at: r.updated_at,
+    created_by_name: r.created_by_name || '', delete_reason: r.delete_reason || '', _pending: false,
+  };
+}
+function mapSession(r) {
+  return {
+    id: r.id, supermarket_id: r.supermarket_id, business_date: r.business_date, seq: r.seq || 1,
+    status: r.status, opened_at: r.opened_at, closed_at: r.closed_at,
+    closed_by_name: r.closed_by_name || '', updated_at: r.updated_at,
+  };
+}
+function mapTransfer(r) {
+  return {
+    id: r.id, supermarket_id: r.supermarket_id, session_id: r.session_id, business_date: r.business_date,
+    total_p: Math.round(Number(r.total_amount) * 100), employees_count: r.employees_count || 0,
+    created_at: r.created_at, created_by_name: r.created_by_name || '', updated_at: r.updated_at,
+  };
+}
+function mapItem(r) {
+  return {
+    id: r.id, transfer_id: r.transfer_id, supermarket_id: r.supermarket_id, employee_id: r.employee_id,
+    employee_name: r.employee_name, amount_p: Math.round(Number(r.amount) * 100),
+    custody_p: Math.round(Number(r.custody) * 100), add_p: Math.round(Number(r.adds) * 100),
+    discount_p: Math.round(Number(r.discounts) * 100), delivery_p: Math.round(Number(r.deliveries) * 100),
+    business_date: r.business_date, month: String(r.business_date).slice(0, 7), updated_at: r.updated_at,
+  };
+}
+function mapAudit(r) {
+  return {
+    id: r.id, supermarket_id: r.supermarket_id, actor_name: r.actor_name || '', action: r.action,
+    entity: r.entity, entity_id: r.entity_id, before_data: r.before_data, after_data: r.after_data,
+    at: r.at, updated_at: r.updated_at, device: r.device || '',
+  };
+}
+
+// ---------- مزامنة دورية ----------
+let pollTimer = null;
+function startPolling() {
+  stopPolling();
+  if (!CLOUD_READY) return;
+  pollTimer = setInterval(async () => {
+    if (!navigator.onLine || !state.loggedIn || !cloud.session) return;
+    try {
+      await flushOutbox();
+      await pullAll(false);
+      state.syncError = '';
+    } catch (e) {
+      state.syncError = cloudMessage(e);
+      emit();
+    }
+  }, 6000);
+}
+function stopPolling() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = null;
+}
+
+function setOnline(v) {
+  state.online = v;
+  if (v && CLOUD_READY) { flushOutbox(); }
+  emit();
+}
+
+// ---------- النسخ الاحتياطي ----------
+async function exportBackup() {
+  const payload = await db.exportAll();
+  payload.shop = state.shop;
+  return payload;
+}
+async function restoreBackup(payload) {
+  const counts = await db.importAll(payload);
+  if (payload.shop) { state.shop = payload.shop; await db.setKV('shop', payload.shop); }
+  await loadLocal();
+  state.session = currentSession(state.viewDate);
+  emit();
+  return counts;
+}
+
+// ---------- مسح كل البيانات (المدير فقط) ----------
+async function wipeEverything(confirmName) {
+  if (!state.profile || state.profile.role !== 'manager') throw new Error('مسح البيانات من صلاحيات المدير');
+  const expected = state.shop ? state.shop.name : '';
+  if (String(confirmName || '').trim() !== String(expected).trim()) throw new Error('اسم السوبر ماركت مش مطابق');
+
+  let server = null;
+  if (CLOUD_READY && cloud.session) {
+    try {
+      server = await cloud.rpc('wipe_shop', { p_confirm: String(confirmName).trim() });
+    } catch (e) {
+      server = { error: cloudMessage(e) };
+    }
+  }
+  if (CLOUD_READY) { try { await cloud.signOut(); } catch (e) {} }
+
+  stopPolling();
+  await db.clearAll();
+  state.shop = null;
+  state.profile = null;
+  state.loggedIn = false;
+  state.sessionDead = false;
+  state.employees = [];
+  state.sessions = [];
+  state.transactions = [];
+  state.transfers = [];
+  state.transferItems = [];
+  state.audit = [];
+  state.outbox = [];
+  state.session = null;
+  state.viewDate = todayISO();
+  state.businessDate = todayISO();
+  state.syncError = '';
+  emit();
+  return server;
+}
+
+// ---------- إعادة ربط الدفتر بالسحابة من غير ما نضيّع العمال ----------
+async function relinkShop({ shopName, managerName, username, password }) {
+  if (!state.profile || state.profile.role !== 'manager') throw new Error('إعادة الربط من صلاحيات المدير');
+  const emps = state.employees.map((e) => ({ ...e }));
+  await cloud.rpc('bootstrap_shop', {
+    p_shop_name: String(shopName).trim(),
+    p_username: String(username).trim().toLowerCase(),
+    p_password: String(password),
+    p_display_name: String(managerName || username).trim(),
+  }, { allowAnon: true });
+  await cloud.signIn(String(username).trim().toLowerCase(), String(password));
+  const profs = await cloud.rest('profiles?select=*&id=eq.' + cloud.session.user_id);
+  if (!profs || !profs.length) throw new Error('not_allowed');
+  const prof = mapProfile(profs[0]);
+  const shop = { id: prof.supermarket_id, name: String(shopName).trim() };
+
+  await db.clearAll();
+  state.profile = prof;
+  state.shop = shop;
+  await db.setKV('profile', prof);
+  await db.setKV('shop', shop);
+  state.transactions = [];
+  state.sessions = [];
+  state.transfers = [];
+  state.transferItems = [];
+  state.audit = [];
+  state.outbox = [];
+  state.sessionDead = false;
+  state.syncError = '';
+  state.businessDate = todayISO();
+  state.viewDate = todayISO();
+  state.employees = emps.map((e) => ({ ...e, supermarket_id: shop.id, updated_at: new Date().toISOString(), _pending: true }));
+  await db.putMany('employees', state.employees);
+  const session = await ensureSession(state.businessDate, true);
+  for (const e of state.employees) await enqueue('emp.save', empPayload(e));
+  await flushOutbox();
+  await pullAll(true);
+  startPolling();
+  emit();
+  return { employees: state.employees.length, session: !!session };
+}
+
+// ---------- المستخدمين (وضع محلي) ----------
+async function addLocalUser({ username, password, name, role, canEdit, canDelete, canTransfer }) {
+  const uname = String(username || '').trim().toLowerCase();
+  if (!validUsername(uname)) throw new Error('اسم المستخدم لازم حروف إنجليزي صغيرة أو أرقام (3 إلى 20)');
+  if (String(password || '').length < 6) throw new Error('كلمة السر لازم 6 حروف أو أرقام على الأقل');
+  const users = await db.all('users');
+  if (users.some((u) => u.username === uname)) throw new Error('اسم المستخدم ده موجود بالفعل');
+  const salt = uid().slice(0, 12);
+  const user = {
+    id: uid(), username: uname, name: String(name || '').trim() || uname, role: role || 'cashier',
+    salt, pass: await hashPass(String(password), salt), canEdit: canEdit !== false,
+    canDelete: !!canDelete, canTransfer: !!canTransfer, active: true,
+  };
+  await db.put('users', user);
+  state.users = [...state.users, user];
+  emit();
+  return user;
+}
+
+async function listUsers() {
+  if (CLOUD_READY) {
+    const rows = await cloud.rest('profiles?select=*&supermarket_id=eq.' + state.shop.id + '&order=created_at.asc');
+    return rows.map(mapProfile);
+  }
+  return state.users.map((u) => ({
+    id: u.id, username: u.username, name: u.name, role: u.role,
+    canEdit: u.canEdit, canDelete: u.canDelete, canTransfer: u.canTransfer, active: u.active !== false,
+  }));
+}
+
+async function addCashier({ username, password, name, role, canEdit, canDelete, canTransfer }) {
+  if (!CLOUD_READY) return addLocalUser({ username, password, name, role, canEdit, canDelete, canTransfer });
+  if (!can('manageUsers')) throw new Error('إضافة المستخدمين من صلاحيات المدير');
+  const row = await cloud.rpc('admin_create_cashier', {
+    p_username: String(username).trim().toLowerCase(),
+    p_password: String(password),
+    p_display_name: String(name || '').trim() || String(username).trim(),
+    p_role: role || 'cashier',
+    p_can_edit: canEdit !== false,
+    p_can_delete: !!canDelete,
+    p_can_transfer: !!canTransfer,
+  });
+  return mapProfile(row);
+}
+
+// ===== js/views.js =====
+// شاشات التطبيق (نصوص HTML)
+
+
+
+
+
+// أيقونات SVG بسيطة (بدل الإيموجي عشان تظهر صح على كل الأجهزة)
+const svg = (d, extra = '') => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${extra}>${d}</svg>`;
+const I = {
+  menu: svg('<path d="M3 6h18M3 12h18M3 18h18"/>'),
+  home: svg('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>'),
+  users: svg('<circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M17 5.2a3 3 0 0 1 0 5.6"/><path d="M18.5 14.4c2 .7 3 2.5 3 5.1"/>'),
+  calendar: svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>'),
+  clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'),
+  receipt: svg('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
+  book: svg('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/>'),
+  gear: svg('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'),
+  user: svg('<circle cx="12" cy="8" r="3.5"/><path d="M5 21c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/>'),
+  userPlus: svg('<circle cx="9.5" cy="8" r="3.3"/><path d="M3 20c0-3.6 2.9-6 6.5-6 1.2 0 2.3.3 3.2.8"/><path d="M18 14v6M15 17h6"/>'),
+  transfer: svg('<path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/>'),
+  plus: svg('<path d="M12 5v14M5 12h14"/>'),
+  trash: svg('<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 14h10l1-14"/>'),
+  edit: svg('<path d="M4 20h4l10-10-4-4L4 16z"/><path d="m14 6 4 4"/>'),
+  pause: svg('<path d="M9 5v14M15 5v14"/>'),
+  play: svg('<path d="m7 4 12 8-12 8z"/>'),
+  print: svg('<path d="M7 8V3h10v5"/><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M7 16h10v5H7z"/>'),
+};
+
+function syncChip() {
+  if (!state.cloudConfigured) return '<span class="chip chip-local">وضع محلي</span>';
+  if (state.sessionDead) return '<span class="chip chip-off">الجلسة انتهت</span>';
+  if (!state.online) return '<span class="chip chip-off">بدون إنترنت</span>';
+  if (state.syncing) return '<span class="chip chip-sync">جاري المزامنة…</span>';
+  const pend = state.outbox.filter((o) => o.status !== 'conflict').length;
+  if (pend) return '<span class="chip chip-wait">' + pend + ' في الانتظار</span>';
+  return '<span class="chip chip-ok">متزامن</span>';
+}
+
+function topBar(title, opts = {}) {
+  const pend = state.outbox.filter((o) => o.status !== 'conflict').length;
+  const badge = (!state.online || pend) ? '<i class="menu-badge"></i>' : '';
+  return `
+  <header class="topbar">
+    <button class="iconbtn menu-btn" data-act="open-drawer" aria-label="القائمة">☰${badge}</button>
+    <h1>${esc(title)}</h1>
+    <div class="top-left">${opts.back ? '<button class="iconbtn" data-act="back" aria-label="رجوع">‹</button>' : (opts.chip === false ? '' : syncChip())}</div>
+  </header>`;
+}
+
+function tabbar(active) {
+  const tabs = [
+    { key: 'home', href: '#/', label: 'الدفتر', icon: '📒' },
+    { key: 'monthly', href: '#/monthly', label: 'الشهري', icon: '🗓️' },
+    { key: 'log', href: '#/log', label: 'السجل', icon: '🧾' },
+    { key: 'settings', href: '#/settings', label: 'الإعدادات', icon: '⚙️' },
+  ];
+  return `<nav class="tabbar">${tabs.map((t) => `
+    <a class="tab ${active === t.key ? 'on' : ''}" href="${t.href}">
+      <span class="tab-ico">${t.icon}</span><span>${t.label}</span>
+    </a>`).join('')}</nav>`;
+}
+
+function noticesHTML() {
+  if (!state.notices.length) return '';
+  return `<div class="toasts">${state.notices.slice(-2).map((n) => `
+    <div class="toast toast-${n.kind}" data-act="dismiss" data-id="${n.id}">${esc(n.text)}</div>`).join('')}</div>`;
+}
+
+// ---------- الدخول ----------
+function loginView() {
+  return `
+  <div class="auth">
+    <div class="auth-logo">📒</div>
+    <h1 class="auth-title">دفتر السوبر ماركت</h1>
+    <p class="auth-sub">${state.shop ? esc(state.shop.name) : 'حسابات العمال اليومية'}</p>
+    <form id="login-form" class="auth-form" autocomplete="on">
+      <label>اسم المستخدم
+        <input name="username" type="text" inputmode="latin" autocapitalize="none" autocomplete="username" placeholder="مثال: ahmed" required>
+      </label>
+      <label>كلمة السر
+        <input name="password" type="password" autocomplete="current-password" placeholder="••••••" required>
+      </label>
+      <div class="form-error" id="auth-error"></div>
+      <button class="btn btn-primary btn-lg" type="submit">دخول</button>
+    </form>
+    <p class="auth-foot">${state.cloudConfigured ? 'البيانات متزامنة على كل أجهزة الكاشيرين' : 'وضع محلي — البيانات على الجهاز'}</p>
+  </div>`;
+}
+
+function setupView() {
+  return `
+  <div class="auth">
+    <div class="auth-logo">📒</div>
+    <h1 class="auth-title">إعداد الدفتر</h1>
+    <p class="auth-sub">أول مرة تفتح التطبيق — اعمل حساب السوبر ماركت والمدير</p>
+    <form id="setup-form" class="auth-form">
+      <label>اسم السوبر ماركت
+        <input name="shopName" type="text" placeholder="سوبر ماركت النور" required>
+      </label>
+      <label>اسم المدير
+        <input name="managerName" type="text" placeholder="اسمك" required>
+      </label>
+      <label>اسم المستخدم (إنجليزي)
+        <input name="username" type="text" inputmode="latin" autocapitalize="none" placeholder="admin" required>
+      </label>
+      <label>كلمة السر (6 على الأقل)
+        <input name="password" type="password" placeholder="••••••" minlength="6" required>
+      </label>
+      <div class="form-error" id="auth-error"></div>
+      <button class="btn btn-primary btn-lg" type="submit">إنشاء الدفتر</button>
+    </form>
+  </div>`;
+}
+
+// ---------- دفتر اليوم ----------
+function homeView() {
+  const date = state.viewDate;
+  const isToday = date === state.businessDate;
+  const session = currentSession(date);
+  const rows = session ? rowsForSession(session.id) : [];
+  const sum = sumBalances(rows);
+  const closed = session && session.status !== 'open';
+
+  const dq = state.ui.dayQuery || '';
+  const shown = dq ? rows.filter((r) => norm(r.employee.name).includes(norm(dq))) : rows;
+  const cards = shown.length
+    ? shown.map((r) => {
+      const e = r.employee;
+      const t = r.totals;
+      const bal = t.balance;
+      return `
+      <a class="wcard ${e.active === false ? 'off' : ''}" href="#/worker/${e.id}">
+        <div class="wrow">
+          <div class="wname">${esc(e.name)}${e.active === false ? '<span class="tag">موقوف</span>' : ''}</div>
+          <div class="wbal ${bal < 0 ? 'neg' : bal === 0 ? 'zero' : ''}">${moneyShort(bal)}<span class="cur">ج.م</span></div>
+        </div>
+        <div class="wmeta">
+          <span>عهدة <b>${moneyShort(t.custody)}</b></span>
+          <span>عليه <b>${moneyShort(t.add)}</b></span>
+          ${t.surplus ? `<span>زيادة <b>${moneyShort(t.surplus)}</b></span>` : ''}
+          ${t.discount ? `<span>خصم <b>${moneyShort(t.discount)}</b></span>` : ''}
+          <span>سلّم <b>${moneyShort(t.delivery)}</b></span>
+        </div>
+      </a>`;
+    }).join('')
+    : (rows.length
+      ? `<div class="empty"><p>مفيش عامل بالاسم ده</p></div>`
+      : `<div class="empty">
+        <p>مفيش عمال في الدفتر لسه</p>
+        <button class="btn btn-primary" data-act="add-worker">إضافة أول عامل</button>
+      </div>`);
+
+  return `
+  <div class="screen">
+    ${topBar(state.shop ? state.shop.name : 'دفتر الحسابات', { chip: true })}
+    <div class="daybar">
+      <button class="iconbtn" data-act="prev-day" aria-label="اليوم السابق">›</button>
+      <button class="datelabel" data-act="pick-day">
+        <b>${isToday ? 'دفتر اليوم' : 'دفتر يوم سابق'}</b>
+        <span>${dateLong(date)}</span>
+      </button>
+      <button class="iconbtn" data-act="next-day" aria-label="اليوم التالي" ${isToday ? 'disabled' : ''}>‹</button>
+    </div>
+    ${closed ? `<div class="banner banner-closed">
+        <span>اليوم ده مرحّل ومقفول (${esc(session.closed_by_name || '')}).</span>
+        ${can('reopen') ? `<button class="linkbtn" data-act="reopen-day">فتح للتعديل</button>` : ''}
+      </div>` : ''}
+    ${!closed && !isToday ? `<div class="banner banner-warn">ده يوم قديم — التسجيل بيتم في دفتر اليوم بس.</div>` : ''}
+    ${state.sessionDead ? `<div class="banner banner-danger">
+        <span>الجلسة انتهت — الدفتر مش مربوط بالسحابة، والبيانات على الجهاز بس.</span>
+        ${state.profile && state.profile.role === 'manager' ? '<button class="linkbtn" data-act="relink">إعادة الربط</button>' : ''}
+      </div>` : ''}
+    <div class="stats">
+      <div class="stat"><span>عدد العمال</span><b>${rows.length}</b></div>
+      <div class="stat"><span>إجمالي المتبقي عليهم</span><b>${money(sum.due)}</b></div>
+    </div>
+    ${sum.credit > 0 ? `<div class="stats stats-credit"><div class="stat"><span>أرصدة لهم (خصم زيادة)</span><b>${money(sum.credit)}</b></div></div>` : ''}
+    <div class="actions">
+      <button class="act" data-act="add-worker">${I.userPlus}إضافة عامل</button>
+      <button class="act" data-act="go" data-href="#/monthly">${I.calendar}الدفتر الشهري</button>
+      <button class="act" data-act="go" data-href="#/log">${I.receipt}سجل العمليات</button>
+      <button class="act act-carry" data-act="carry" ${closed || !rows.length ? 'disabled' : ''}>${I.transfer}ترحيل الحسابات</button>
+    </div>
+    ${activityLine()}
+    <div class="section-title">العمال <span class="muted">(${shown.length}${dq && shown.length !== rows.length ? ' من ' + rows.length : ''})</span></div>
+    ${rows.length > 3 ? `<div class="searchbar">
+      <input id="day-search" type="search" placeholder="ابحث باسم العامل" value="${esc(dq)}" data-act="day-search">
+    </div>` : ''}
+    <div class="wlist">${cards}</div>
+    <div class="footer-actions">
+      <button class="btn btn-ghost" data-act="go" data-href="#/days">أرشيف الأيام</button>
+      <button class="btn btn-ghost" data-act="go" data-href="#/workers">إدارة العمال</button>
+    </div>
+  </div>`;
+}
+
+// ---------- حساب عامل ----------
+function workerView(id) {
+  const emp = state.employees.find((e) => e.id === id);
+  if (!emp) return `<div class="screen">${topBar('عامل غير موجود', { back: true })}<div class="empty"><p>العامل مش موجود</p></div></div>`;
+  const session = state.session || currentSession(state.viewDate);
+  const txs = session ? txForEmployee(emp.id, session.id) : [];
+  const totals = workerTotals(txs);
+  const closed = session && session.status !== 'open';
+  const canEdit = can('edit') && (!closed || state.profile.role === 'manager');
+  const canDelete = can('delete') && (!closed || state.profile.role === 'manager');
+  const dayName = session ? dateLong(session.business_date) : dateLong(state.viewDate);
+
+  const list = txs.length ? txs.map((t) => {
+    const k = KIND[t.kind];
+    const isDel = !!t.deleted_at;
+    return `
+    <div class="tx ${isDel ? 'tx-del' : ''}">
+      <div class="tx-main">
+        <div class="tx-kind k-${t.kind}">${isDel ? 'محذوفة — ' : ''}${k ? k.label : t.kind}</div>
+        <div class="tx-amt ${k && k.sign < 0 ? 'neg' : ''}">${k && k.sign < 0 ? '−' : '+'}${money(t.amount_p)}</div>
+      </div>
+      <div class="tx-meta">
+        <span>${timeShort(t.occurred_at || t.created_at)}</span>
+        <span>•</span>
+        <span>${esc(t.created_by_name || '')}</span>
+        ${t.updated_by_name ? `<span>• عدّلها ${esc(t.updated_by_name)}</span>` : ''}
+      </div>
+      ${t.note ? `<div class="tx-note">${esc(t.note)}</div>` : ''}
+      ${isDel ? `<div class="tx-note">سبب الحذف: ${esc(t.delete_reason || '—')} — ${esc(t.deleted_by_name || '')}</div>` : ''}
+      ${!isDel && !closed ? `<div class="tx-acts">
+        ${canEdit ? `<button class="linkbtn" data-act="edit-tx" data-id="${t.id}">تعديل</button>` : ''}
+        ${canDelete ? `<button class="linkbtn danger" data-act="del-tx" data-id="${t.id}">حذف</button>` : ''}
+      </div>` : ''}
+    </div>`;
+  }).join('') : `<div class="empty"><p>مفيش عمليات على العامل في اليوم ده</p></div>`;
+
+  return `
+  <div class="screen">
+    ${topBar(emp.name, { back: true })}
+    <div class="balcard">
+      <div class="balcard-label">المتبقي عليه</div>
+      <div class="balcard-value ${totals.balance < 0 ? 'neg' : ''}">${money(totals.balance)} <span>ج.م</span></div>
+      <div class="balcard-sub">${dayName}</div>
+      <div class="balcard-grid">
+        <div><span>عهدة</span><b>${moneyShort(totals.custody)}</b></div>
+        <div><span>إضافات</span><b>${moneyShort(totals.add)}</b></div>
+        ${totals.surplus ? `<div><span>زيادة</span><b>${moneyShort(totals.surplus)}</b></div>` : ''}
+        ${totals.discount ? `<div><span>خصومات قديمة</span><b>${moneyShort(totals.discount)}</b></div>` : ''}
+        <div><span>تسليمات</span><b>${moneyShort(totals.delivery)}</b></div>
+      </div>
+    </div>
+    ${closed ? `<div class="banner banner-closed">اليوم مقفول بعد الترحيل — للعرض فقط${state.profile.role === 'manager' ? ' (أي تعديل بيتسجل في السجل)' : ''}</div>` : ''}
+    <div class="quick">
+      <button class="qbtn q-custody" data-act="new-tx" data-kind="custody" data-emp="${emp.id}"><b>عهدة</b><span>استلم مبلغ</span></button>
+      <button class="qbtn q-add" data-act="new-tx" data-kind="add" data-emp="${emp.id}"><b>إضافة</b><span>مبلغ عليه</span></button>
+      <button class="qbtn q-surplus" data-act="new-tx" data-kind="surplus" data-emp="${emp.id}"><b>زيادة</b><span>معاه زيادة</span></button>
+      <button class="qbtn q-delivery" data-act="new-tx" data-kind="delivery" data-emp="${emp.id}"><b>تسليم</b><span>سلّم فلوس</span></button>
+    </div>
+    <div class="section-title">العمليات <span class="muted">(${txs.filter((t) => !t.deleted_at).length})</span></div>
+    <div class="txlist">${list}</div>
+    <div class="footer-actions">
+      <button class="btn btn-ghost" data-act="statement" data-emp="${emp.id}">كشف حساب / طباعة PDF</button>
+    </div>
+  </div>`;
+}
+
+// ---------- إدارة العمال ----------
+function workersView() {
+  const q = state.ui.query || '';
+  const ordered = employeesInOrder();
+  const list = ordered.filter((e) => !q || norm(e.name).includes(norm(q)));
+  const canOrder = can('reorder');
+  return `
+  <div class="screen">
+    ${topBar('إدارة العمال', { back: true })}
+    <div class="searchbar">
+      <input id="worker-search" type="search" placeholder="ابحث باسم العامل" value="${esc(q)}" data-act="worker-search">
+    </div>
+    ${canOrder ? '<div class="muted small" style="margin:-6px 4px 10px">الترتيب اللي بتظبطه بالسهام هو نفس ترتيب العمال في دفتر اليوم عند كل الأجهزة.</div>' : ''}
+    <button class="btn btn-primary btn-lg" data-act="add-worker">إضافة عامل جديد</button>
+    <div class="wlist">
+      ${list.map((e) => {
+        const session = currentSession(state.viewDate);
+        const t = session ? workerTotals(state.transactions.filter((x) => x.employee_id === e.id && x.session_id === session.id)) : workerTotals([]);
+        const pos = ordered.findIndex((x) => x.id === e.id);
+        return `<div class="wrow-item ${e.active === false ? 'off' : ''}">
+          <div>
+            <div class="wname">${esc(e.name)} ${e.active === false ? '<span class="tag">موقوف</span>' : ''}</div>
+            <div class="muted small">المتبقي اليوم: ${moneyShort(t.balance)} ج.م</div>
+          </div>
+          <div class="row-acts">
+            ${canOrder ? `<button class="iconbtn" data-act="move-worker" data-id="${e.id}" data-dir="up" title="لأعلى" ${pos <= 0 ? 'disabled' : ''}>↑</button>
+            <button class="iconbtn" data-act="move-worker" data-id="${e.id}" data-dir="down" title="لأسفل" ${pos >= ordered.length - 1 ? 'disabled' : ''}>↓</button>` : ''}
+            <button class="iconbtn" data-act="rename-worker" data-id="${e.id}" title="تعديل الاسم">${I.edit}</button>
+            <button class="iconbtn" data-act="toggle-worker" data-id="${e.id}" title="${e.active === false ? 'تشغيل' : 'إيقاف مؤقت'}">${e.active === false ? I.play : I.pause}</button>
+            ${can('deleteWorker') ? `<button class="iconbtn danger" data-act="del-worker" data-id="${e.id}" title="حذف">${I.trash}</button>` : ''}
+          </div>
+        </div>`;
+      }).join('') || '<div class="empty"><p>مفيش نتايج</p></div>'}
+    </div>
+  </div>`;
+}
+
+// ---------- الدفتر الشهري ----------
+function monthlyView() {
+  const items = state.transferItems;
+  const months = availableMonths(items);
+  const summary = monthlySummary(items);
+  const selected = state.ui.month || (months[0] || todayISO().slice(0, 7));
+  const rows = summary.filter((r) => r.month === selected);
+  const totals = monthTotals(summary, selected);
+  return `
+  <div class="screen">
+    ${topBar('الدفتر الشهري', { chip: true })}
+    <div class="monthbar">
+      ${months.length ? months.map((m) => `<button class="chipbtn ${m === selected ? 'on' : ''}" data-act="pick-month" data-month="${m}">${monthLabel(m)}</button>`).join('') : '<span class="muted">مفيش ترحيلات لسه</span>'}
+    </div>
+    <div class="stats">
+      <div class="stat"><span>إجمالي المرحّل في الشهر</span><b>${money(totals.total)}</b></div>
+      <div class="stat"><span>عدد العمال</span><b>${totals.workers}</b></div>
+    </div>
+    <div class="section-title">${monthLabel(selected)}</div>
+    <div class="mlist">
+      ${rows.map((r) => `
+        <div class="mcard" data-act="toggle-month-row" data-id="${r.employee_id}">
+          <div class="wrow">
+            <div class="wname">${esc(r.employee_name)}</div>
+            <div class="wbal ${r.total_p < 0 ? 'neg' : ''}">${money(r.total_p)}<span class="cur">ج.م</span></div>
+          </div>
+          <div class="muted small">${r.days.length} يوم مرحّل — اضغط للتفاصيل</div>
+          <div class="mdays" ${state.ui.openMonth === r.employee_id ? '' : 'hidden'}>
+            ${r.days.map((d) => `<div class="mday"><span>${dateShort(d.business_date)}</span><b>${money(d.amount_p)}</b></div>`).join('')}
+          </div>
+        </div>`).join('') || '<div class="empty"><p>مفيش أرصدة مرحّلة في الشهر ده</p></div>'}
+    </div>
+    <div class="footer-actions">
+      <button class="btn btn-ghost" data-act="month-print" data-month="${selected}">طباعة ملخص الشهر</button>
+    </div>
+  </div>`;
+}
+
+// ---------- سجل العمليات ----------
+function logView() {
+  const session = state.session || currentSession(state.viewDate);
+  const q = state.ui.logQuery || '';
+  const txs = sortTx(state.transactions.filter((t) => !session || t.session_id === session.id));
+  const filtered = txs.filter((t) => {
+    if (!q) return true;
+    const emp = state.employees.find((e) => e.id === t.employee_id);
+    return norm((emp && emp.name) + ' ' + (t.note || '') + ' ' + (t.created_by_name || '')).includes(norm(q));
+  });
+  return `
+  <div class="screen">
+    ${topBar('سجل العمليات', { chip: true })}
+    <div class="searchbar">
+      <input type="search" placeholder="ابحث باسم العامل أو الكاشير" value="${esc(q)}" data-act="log-search">
+    </div>
+    <div class="muted small pad">${dateLong(state.viewDate)} • ${filtered.length} عملية</div>
+    <div class="txlist">
+      ${filtered.map((t) => {
+        const emp = state.employees.find((e) => e.id === t.employee_id);
+        const k = KIND[t.kind];
+        return `<div class="tx ${t.deleted_at ? 'tx-del' : ''}">
+          <div class="tx-main">
+            <div class="tx-kind k-${t.kind}">${esc(emp ? emp.name : '—')} — ${k ? k.label : t.kind}</div>
+            <div class="tx-amt ${k && k.sign < 0 ? 'neg' : ''}">${money(t.amount_p)}</div>
+          </div>
+          <div class="tx-meta"><span>${timeShort(t.occurred_at || t.created_at)}</span><span>•</span><span>سجّلها ${esc(t.created_by_name || '')}</span></div>
+          ${t.deleted_at ? `<div class="tx-note">محذوفة بواسطة ${esc(t.deleted_by_name || '')}${t.delete_reason ? ' — ' + esc(t.delete_reason) : ''}</div>` : ''}
+        </div>`;
+      }).join('') || '<div class="empty"><p>مفيش عمليات</p></div>'}
+    </div>
+    <div class="footer-actions">
+      <button class="btn btn-ghost" data-act="go" data-href="#/audit">سجل المراجعة الكامل</button>
+    </div>
+  </div>`;
+}
+
+const ACTION_AR = {
+  insert: 'إضافة', update: 'تعديل', delete: 'حذف', restore: 'ترجيع',
+  transfer: 'ترحيل', 'session.close': 'قفل يوم', 'session.reopen': 'فتح يوم',
+  employee_insert: 'إضافة عامل', employee_update: 'تعديل عامل', employee_delete: 'حذف عامل',
+  shop_created: 'إنشاء الدفتر',
+};
+
+const ACTION_FILTERS = [
+  { key: 'all', label: 'الكل' },
+  { key: 'money', label: 'العمليات المالية' },
+  { key: 'insert', label: 'إضافة' },
+  { key: 'update', label: 'تعديل' },
+  { key: 'delete', label: 'حذف' },
+  { key: 'transfer', label: 'ترحيل' },
+  { key: 'employee', label: 'العمال' },
+];
+
+function auditView() {
+  const q = state.ui.auditQuery || '';
+  const f = state.ui.auditFilter || 'all';
+  const rows = [...state.audit]
+    .filter((r) => {
+      if (f === 'money') return ['insert', 'update', 'delete', 'restore'].includes(r.action);
+      if (f === 'employee') return String(r.action).startsWith('employee');
+      if (f !== 'all') return r.action === f;
+      return true;
+    })
+    .filter((r) => {
+      if (!q) return true;
+      const a = activityOf(r);
+      return norm(a.text + ' ' + a.actor + ' ' + a.employee + ' ' + a.detail).includes(norm(q));
+    })
+    .sort((a, b) => String(b.at).localeCompare(String(a.at)))
+    .slice(0, 400);
+
+  return `
+  <div class="screen">
+    ${topBar('سجل التعديلات', { back: true })}
+    <div class="searchbar">
+      <input type="search" placeholder="ابحث باسم الكاشير أو العامل أو المبلغ" value="${esc(q)}" data-act="audit-search">
+    </div>
+    <div class="filterbar">
+      ${ACTION_FILTERS.map((x) => `<button class="chipbtn ${f === x.key ? 'on' : ''}" data-act="audit-filter" data-f="${x.key}">${x.label}</button>`).join('')}
+    </div>
+    <div class="muted small pad">${rows.length} حركة — من الأحدث للأقدم</div>
+    <div class="txlist">
+      ${rows.map((r) => {
+        const a = activityOf(r);
+        return `<div class="audit">
+          <div class="audit-top"><b>${esc(a.actor)}</b><span>${dateTimeShort(r.at)}</span></div>
+          <div class="audit-line">${esc(a.text)}</div>
+          ${a.detail ? `<div class="muted small">${esc(a.detail)}</div>` : ''}
+        </div>`;
+      }).join('') || '<div class="empty"><p>مفيش حركات مطابقة</p></div>'}
+    </div>
+  </div>`;
+}
+
+function activityOf(r) {
+  const after = r.after_data || {};
+  const before = r.before_data || {};
+  const emp = state.employees.find((e) => e.id === (after.employee_id || before.employee_id));
+  const actor = r.actor_name || 'مستخدم';
+  const num = (v) => (v == null || v === '' ? '' : money(Math.round(Number(v) * 100)));
+  const kindLabel = after.kind ? (KIND[after.kind] ? KIND[after.kind].label : after.kind) : '';
+  const base = { actor, employee: emp ? emp.name : '', text: '', detail: '' };
+  switch (r.action) {
+    case 'insert':
+      base.text = 'سجّل ' + kindLabel + ' ' + num(after.amount) + (emp ? ' على ' + emp.name : '');
+      break;
+    case 'update': {
+      const changes = [];
+      if (before.amount !== after.amount) changes.push('المبلغ من ' + num(before.amount) + ' إلى ' + num(after.amount));
+      if (before.kind !== after.kind) changes.push('النوع من ' + (KIND[before.kind] ? KIND[before.kind].label : before.kind) + ' إلى ' + kindLabel);
+      if ((before.note || '') !== (after.note || '')) changes.push('الملاحظات: "' + (before.note || '') + '" ← "' + (after.note || '') + '"');
+      base.text = 'عدّل ' + (kindLabel || 'عملية') + (emp ? ' على ' + emp.name : '');
+      base.detail = changes.join(' • ') || 'تعديل بيانات العملية';
+      break;
+    }
+    case 'delete':
+      base.text = 'حذف ' + (kindLabel || 'عملية') + ' ' + num(before.amount) + (emp ? ' على ' + emp.name : '');
+      if (after.delete_reason || before.delete_reason) base.detail = 'السبب: ' + (after.delete_reason || before.delete_reason);
+      break;
+    case 'transfer':
+      base.text = 'رحّل ' + num(after.total) + ' ج.م للدفتر الشهري (' + (after.count || 0) + ' عامل)';
+      break;
+    case 'session.reopen':
+      base.text = 'فتح يوم مرحّل للتعديل';
+      base.detail = 'السبب: ' + ((after && after.reason) || '—');
+      break;
+    case 'session.close':
+      base.text = 'قفل اليوم بعد الترحيل';
+      break;
+    case 'employee_insert':
+      base.text = 'أضاف العامل ' + (after.name || '');
+      break;
+    case 'employee_update':
+      base.text = (before.name !== after.name)
+        ? 'عدّل اسم العامل من ' + (before.name || '') + ' إلى ' + (after.name || '')
+        : 'عدّل بيانات العامل ' + (after.name || '');
+      break;
+    case 'employee_delete':
+      base.text = 'حذف العامل ' + (before.name || after.name || '');
+      break;
+    default:
+      base.text = ACTION_AR[r.action] || r.action;
+  }
+  return base;
+}
+
+// آخر النشاط — سطر واحد في الرئيسية
+function activityLine() {
+  const rows = [...state.audit].sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 1);
+  if (!rows.length) return '';
+  const a = activityOf(rows[0]);
+  return `<a class="activity-line" href="#/audit" data-act="go" data-href="#/audit">
+    <span class="dot"></span>
+    <span class="act-text"><b>${esc(a.actor)}</b> ${esc(a.text)}</span>
+    <span class="act-time">${timeShort(rows[0].at)}</span>
+  </a>`;
+}
+
+function reportsView() {
+  return `
+  <div class="screen">
+    ${topBar('التقارير', { back: true })}
+    <div class="muted small pad">كل تقرير بيتفتح جاهز للطباعة أو الحفظ كـ PDF</div>
+    <button class="btn btn-ghost btn-lg" data-act="report-worker">كشف حساب عامل (يوم أو شهر)</button>
+    <button class="btn btn-ghost btn-lg" data-act="month-print" data-month="${(state.ui.month || todayISO().slice(0, 7))}">ملخص الدفتر الشهري</button>
+    <button class="btn btn-ghost btn-lg" data-act="go" data-href="#/days">أرشيف الأيام والترحيلات</button>
+    <button class="btn btn-ghost btn-lg" data-act="go" data-href="#/audit">سجل التعديلات الكامل</button>
+  </div>`;
+}
+
+function drawerHTML() {
+  const p = state.profile || {};
+  const items = [
+    { href: '#/', label: 'الرئيسية', icon: I.home },
+    { href: '#/workers', label: 'العمال', icon: I.users },
+    { href: '#/monthly', label: 'الدفتر الشهري', icon: I.calendar },
+    { href: '#/audit', label: 'سجل التعديلات', icon: I.clock, badge: 'جديد', note: 'مراجعة كل الإضافات والخصومات والتعديلات والحذف، ومعرفة مين عمل كل عملية.' },
+    { href: '#/reports', label: 'التقارير', icon: I.receipt },
+    { href: '#/days', label: 'أرشيف الأيام', icon: I.book },
+    { href: '#/settings', label: 'الإعدادات', icon: I.gear },
+  ];
+  return `
+  <div class="drawer-overlay" data-act="close-drawer"></div>
+  <aside class="drawer" aria-label="القائمة">
+    <div class="drawer-head">
+      <div class="drawer-shop">${esc(state.shop ? state.shop.name : 'دفتر الحسابات')}</div>
+      <div class="drawer-sub">دفتر حسابات العمال</div>
+      <div class="drawer-status">${syncChip()}</div>
+    </div>
+    <nav class="drawer-nav">
+      ${items.map((it) => `<a class="drawer-item" href="${it.href}" data-act="go" data-href="${it.href}">
+        <span class="di-ico">${it.icon}</span>
+        <span class="di-body">
+          <span class="di-label">${it.label} ${it.badge ? `<span class="di-badge">${it.badge}</span>` : ''}</span>
+          ${it.note ? `<span class="di-note">${it.note}</span>` : ''}
+        </span>
+      </a>`).join('')}
+    </nav>
+    <div class="drawer-foot">
+      <div class="drawer-user">
+        <div class="du-ico">${I.user}</div>
+        <div>
+          <div class="du-name">${esc(p.name || '')}</div>
+          <div class="muted small">${p.role === 'manager' ? 'حساب المدير' : 'حساب الكاشير'}</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost" data-act="logout">تسجيل الخروج</button>
+    </div>
+  </aside>`;
+}
+
+function daysView() {
+  const sessions = [...state.sessions].sort((a, b) => {
+    const d = String(b.business_date).localeCompare(String(a.business_date));
+    return d !== 0 ? d : (b.seq || 1) - (a.seq || 1);
+  });
+  return `
+  <div class="screen">
+    ${topBar('أرشيف الأيام', { back: true })}
+    <div class="muted small pad">كل يوم وكل ترحيل — للمراجعة</div>
+    <div class="mlist">
+      ${sessions.map((s) => {
+        const rows = rowsForSession(s.id);
+        const sum = sumBalances(rows);
+        const tr = state.transfers.find((t) => t.session_id === s.id);
+        return `<a class="mcard" href="#/day/${s.business_date}">
+          <div class="wrow">
+            <div class="wname">${dateLong(s.business_date)}${(s.seq || 1) > 1 ? ` <span class="tag">جلسة ${s.seq}</span>` : ''}</div>
+            <div class="wbal ${sum.total < 0 ? 'neg' : ''}">${money(sum.total)}</div>
+          </div>
+          <div class="muted small">
+            ${s.status === 'open' ? 'مفتوح' : 'مقفول'} • ${rows.length} عامل
+            ${tr ? ` • اترحّل ${money(tr.total_p)} ج.م` : ''}
+          </div>
+        </a>`;
+      }).join('') || '<div class="empty"><p>مفيش أيام مسجلة</p></div>'}
+    </div>
+  </div>`;
+}
+
+// ---------- الإعدادات ----------
+function settingsView() {
+  const p = state.profile || {};
+  return `
+  <div class="screen">
+    ${topBar('الإعدادات', { chip: true })}
+    <div class="card">
+      <div class="card-row"><span>السوبر ماركت</span><b>${esc(state.shop ? state.shop.name : '—')}</b></div>
+      <div class="card-row"><span>المستخدم</span><b>${esc(p.name || '')} (${p.role === 'manager' ? 'مدير' : 'كاشير'})</b></div>
+      <div class="card-row"><span>حالة المزامنة</span><b>${syncChip()}</b></div>
+      <div class="card-row"><span>آخر مزامنة</span><b>${state.lastSyncAt ? dateTimeShort(state.lastSyncAt) : '—'}</b></div>
+      ${state.syncError ? `<div class="card-row"><span>خطأ</span><b class="danger-text">${esc(state.syncError)}</b></div>` : ''}
+    </div>
+    ${can('manageUsers') ? `<button class="btn btn-ghost btn-lg" data-act="go" data-href="#/users">المستخدمين والصلاحيات</button>` : ''}
+    <button class="btn btn-ghost btn-lg" data-act="install">تثبيت التطبيق على الشاشة الرئيسية</button>
+    <button class="btn btn-ghost btn-lg" data-act="go" data-href="#/workers">إدارة العمال</button>
+    <button class="btn btn-ghost btn-lg" data-act="backup-export">نسخة احتياطية (تنزيل ملف)</button>
+    <button class="btn btn-ghost btn-lg" data-act="backup-import">استعادة من نسخة احتياطية</button>
+    <input type="file" id="restore-file" accept="application/json" hidden>
+    <button class="btn btn-ghost btn-lg" data-act="sync-now">مزامنة الآن</button>
+    ${state.profile && state.profile.role === 'manager' ? '<button class="btn btn-ghost btn-lg danger-text" data-act="wipe-all">مسح كل البيانات</button>' : ''}
+    <button class="btn btn-ghost btn-lg danger" data-act="logout">تسجيل الخروج</button>
+    <div class="muted small center pad">إصدار التطبيق — دفتر السوبر ماركت</div>
+  </div>`;
+}
+
+function usersView() {
+  const users = state.ui.users || [];
+  return `
+  <div class="screen">
+    ${topBar('المستخدمين والصلاحيات', { back: true })}
+    <div class="mlist">
+      ${users.map((u) => `<div class="wrow-item">
+        <div>
+          <div class="wname">${esc(u.name)} <span class="tag">${u.role === 'manager' ? 'مدير' : 'كاشير'}</span></div>
+          <div class="muted small">${esc(u.username)}${u.active === false ? ' • موقوف' : ''}
+            ${u.role === 'cashier' ? ` • ${u.canEdit ? 'تعديل' : 'بدون تعديل'} / ${u.canDelete ? 'حذف' : 'بدون حذف'} / ${u.canTransfer ? 'ترحيل' : 'بدون ترحيل'}` : ' • كل الصلاحيات'}</div>
+        </div>
+      </div>`).join('') || '<div class="empty"><p>جاري التحميل…</p></div>'}
+    </div>
+    <button class="btn btn-primary btn-lg" data-act="add-user">إضافة كاشير</button>
+  </div>`;
+}
+
+// ---------- شيت إضافة/تعديل عملية ----------
+function txSheet({ employee, kind, tx }) {
+  const editing = !!tx;
+  const k = KIND[editing ? tx.kind : kind];
+  const amount = editing ? (tx.amount_p / 100).toFixed(2) : '';
+  return `
+  <div class="sheet-head">
+    <h2>${editing ? 'تعديل عملية' : 'تسجيل ' + (k ? k.verb : '')}</h2>
+    <button class="iconbtn" data-act="close-sheet">✕</button>
+  </div>
+  <div class="sheet-body">
+    <div class="sheet-emp">${esc(employee.name)}</div>
+    <label class="field">
+      <span>المبلغ (ج.م)</span>
+      <input id="tx-amount" class="amount-input" type="text" inputmode="decimal" value="${amount}" placeholder="0.00" autocomplete="off">
+    </label>
+    <div class="quick-amounts">
+      ${[50, 100, 200, 500, 1000].map((v) => `<button type="button" class="chipbtn" data-act="quick-amt" data-v="${v}">${v}</button>`).join('')}
+    </div>
+    <label class="field">
+      <span>ملاحظات (اختياري)</span>
+      <input id="tx-note" type="text" value="${esc(editing ? tx.note || '' : '')}" placeholder="مثال: مشتريات بضاعة">
+    </label>
+    <div class="form-error" id="tx-error"></div>
+    <button class="btn btn-primary btn-lg" data-act="save-tx" data-emp="${employee.id}" data-kind="${editing ? tx.kind : kind}" data-id="${editing ? tx.id : ''}">
+      ${editing ? 'حفظ التعديل' : 'تسجيل'}
+    </button>
+    ${editing ? `<div class="muted small center">آخر تعديل بواسطة ${esc(tx.created_by_name || '')}</div>` : ''}
+  </div>`;
+}
+
+function employeeSheet(emp) {
+  return `
+  <div class="sheet-head">
+    <h2>${emp ? 'تعديل اسم العامل' : 'إضافة عامل'}</h2>
+    <button class="iconbtn" data-act="close-sheet">✕</button>
+  </div>
+  <div class="sheet-body">
+    <label class="field">
+      <span>اسم العامل</span>
+      <input id="emp-name" type="text" value="${esc(emp ? emp.name : '')}" placeholder="اسم العامل" autocomplete="off">
+    </label>
+    <div class="form-error" id="emp-error"></div>
+    <button class="btn btn-primary btn-lg" data-act="save-worker" data-id="${emp ? emp.id : ''}">
+      ${emp ? 'حفظ' : 'إضافة'}
+    </button>
+  </div>`;
+}
+
+function transferSheet() {
+  const session = state.session || currentSession(state.viewDate);
+  if (!session) return `<div class="sheet-body"><p>مفيش يوم مفتوح</p></div>`;
+  const rows = rowsForSession(session.id);
+  const sum = sumBalances(rows);
+  const plan = rows.filter((r) => r.totals.balance !== 0);
+  const pending = state.outbox.filter((o) => o.status !== 'conflict').length;
+  const closed = session.status !== 'open';
+  return `
+  <div class="sheet-head">
+    <h2>ترحيل ${dateLong(session.business_date)}</h2>
+    <button class="iconbtn" data-act="close-sheet">✕</button>
+  </div>
+  <div class="sheet-body">
+    ${closed ? `<div class="banner banner-warn">اليوم ده اترحّل قبل كده.</div>` : ''}
+    ${pending ? `<div class="banner banner-warn">فيه ${pending} عملية لسه ما اتزامنتش — لازم تتزامن قبل الترحيل.</div>` : ''}
+    <div class="muted small">الرصيد المتبقي لكل عامل هينتقل للدفتر الشهري، وحساب اليوم يتصفّر.</div>
+    <div class="mlist">
+      ${plan.map((r) => `<div class="mday big"><span>${esc(r.employee.name)}</span><b class="${r.totals.balance < 0 ? 'neg' : ''}">${money(r.totals.balance)}</b></div>`).join('') || '<div class="empty"><p>مفيش أرصدة</p></div>'}
+    </div>
+    <div class="total-row"><span>الإجمالي المرحّل</span><b>${money(sum.total)} ج.م</b></div>
+    <button class="btn btn-primary btn-lg" data-act="confirm-carry" ${closed || pending || !plan.length ? 'disabled' : ''}>تأكيد الترحيل</button>
+    <div class="muted small center">مش هيتصفّر أي حساب إلا لو الترحيل نجح بالكامل.</div>
+  </div>`;
+}
+
+function confirmSheet({ title, text, okLabel, act, data, danger }) {
+  return `
+  <div class="sheet-head"><h2>${esc(title)}</h2><button class="iconbtn" data-act="close-sheet">✕</button></div>
+  <div class="sheet-body">
+    <p>${esc(text)}</p>
+    ${data && data.needReason ? `<label class="field"><span>السبب</span><input id="confirm-reason" type="text" placeholder="اكتب السبب"></label>` : ''}
+    <div class="form-error" id="confirm-error"></div>
+    <button class="btn ${danger ? 'btn-danger' : 'btn-primary'} btn-lg" data-act="${act}" ${data ? Object.keys(data).filter((k) => k !== 'needReason').map((k) => `data-${k}="${esc(data[k])}"`).join(' ') : ''}>${esc(okLabel)}</button>
+  </div>`;
+}
+
+function wipeSheet() {
+  const name = state.shop ? state.shop.name : '';
+  return `
+  <div class="sheet-head"><h2>مسح كل البيانات</h2><button class="iconbtn" data-act="close-sheet">✕</button></div>
+  <div class="sheet-body">
+    <div class="banner banner-danger">
+      هيتمسح كل حاجة نهائياً: العمليات، العمال، الدفتر الشهري، سجل المراجعة، وحسابات المستخدمين — على الجهاز وعلى السحابة. وبعدها التطبيق يرجع لشاشة «إعداد الدفتر». مفيش رجوع في الخطوة دي.
+    </div>
+    <label class="field"><span>اكتب اسم السوبر ماركت للتأكيد: <b>${esc(name)}</b></span>
+      <input id="wipe-confirm" type="text" placeholder="اسم السوبر ماركت" autocomplete="off">
+    </label>
+    <div class="form-error" id="wipe-error"></div>
+    <button class="btn btn-danger btn-lg" data-act="do-wipe">امسح كل البيانات نهائياً</button>
+  </div>`;
+}
+
+function relinkSheet() {
+  const p = state.profile || {};
+  return `
+  <div class="sheet-head"><h2>إعادة ربط الدفتر</h2><button class="iconbtn" data-act="close-sheet">✕</button></div>
+  <div class="sheet-body">
+    <div class="banner banner-warn">هيتم عمل دفتر جديد على السحابة بنفس اسم السوبر ماركت، وهينتقل له كل العمال اللي على الجهاز. العمليات القديمة اللي مش متزامنة هتفضل على الجهاز.</div>
+    <label class="field"><span>اسم السوبر ماركت</span><input id="rl-shop" type="text" value="${esc(state.shop ? state.shop.name : '')}"></label>
+    <label class="field"><span>اسم المدير</span><input id="rl-name" type="text" value="${esc(p.name || '')}"></label>
+    <label class="field"><span>اسم المستخدم (إنجليزي)</span><input id="rl-user" type="text" inputmode="latin" autocapitalize="none" value="${esc(p.username || '')}"></label>
+    <label class="field"><span>كلمة السر (6 على الأقل)</span><input id="rl-pass" type="password" placeholder="••••••"></label>
+    <div class="form-error" id="rl-error"></div>
+    <button class="btn btn-primary btn-lg" data-act="do-relink">ربط الدفتر من جديد</button>
+  </div>`;
+}
+
+function addUserSheet() {
+  return `
+  <div class="sheet-head"><h2>إضافة كاشير</h2><button class="iconbtn" data-act="close-sheet">✕</button></div>
+  <div class="sheet-body">
+    <label class="field"><span>الاسم</span><input id="u-name" type="text" placeholder="اسم الكاشير"></label>
+    <label class="field"><span>اسم المستخدم (إنجليزي)</span><input id="u-username" type="text" inputmode="latin" autocapitalize="none" placeholder="ahmed"></label>
+    <label class="field"><span>كلمة السر (6 على الأقل)</span><input id="u-password" type="password" placeholder="••••••"></label>
+    <label class="field"><span>الدور</span>
+      <select id="u-role">
+        <option value="cashier">كاشير</option>
+        <option value="manager">مدير</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="u-edit" checked> يقدر يعدّل عمليات</label>
+    <label class="check"><input type="checkbox" id="u-delete"> يقدر يحذف عمليات</label>
+    <label class="check"><input type="checkbox" id="u-transfer"> يقدر يرقّل الحسابات</label>
+    <div class="form-error" id="user-error"></div>
+    <button class="btn btn-primary btn-lg" data-act="save-user">إضافة</button>
+  </div>`;
+}
+
+// ---------- كشف الحساب للطباعة ----------
+function statementHTML(employee, opts = {}) {
+  const scope = opts.scope || 'day';
+  const session = state.session || currentSession(state.viewDate);
+  let txs = [];
+  let title = '';
+  if (scope === 'month' && opts.month) {
+    txs = state.transactions.filter((t) => t.employee_id === employee.id && String(t.business_date).slice(0, 7) === opts.month);
+    title = 'كشف حساب شهر ' + monthLabel(opts.month);
+  } else {
+    txs = session ? txForEmployee(employee.id, session.id) : [];
+    title = 'كشف حساب يوم ' + dateLong(session ? session.business_date : state.viewDate);
+  }
+  txs = sortTx(txs).filter((t) => !t.deleted_at);
+  const totals = workerTotals(txs);
+  const rows = txs.map((t) => {
+    const k = KIND[t.kind];
+    return `<tr>
+      <td>${dateShort(t.business_date)}</td>
+      <td>${timeShort(t.occurred_at || t.created_at)}</td>
+      <td>${k ? k.label : t.kind}</td>
+      <td class="num">${money(t.amount_p)}</td>
+      <td>${esc(t.note || '')}</td>
+      <td>${esc(t.created_by_name || '')}</td>
+    </tr>`;
+  }).join('');
+  return `
+  <div class="print-doc">
+    <div class="print-head">
+      <div>
+        <div class="print-shop">${esc(state.shop ? state.shop.name : 'دفتر السوبر ماركت')}</div>
+        <div class="print-title">${esc(title)}</div>
+      </div>
+      <div class="print-meta">طُبع: ${dateLong(todayISO())} — ${esc(state.profile ? state.profile.name : '')}</div>
+    </div>
+    <div class="print-worker">العامل: <b>${esc(employee.name)}</b></div>
+    <table class="print-table">
+      <thead><tr><th>التاريخ</th><th>الوقت</th><th>النوع</th><th>المبلغ</th><th>ملاحظات</th><th>الكاشير</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="6">مفيش عمليات</td></tr>'}</tbody>
+    </table>
+    <div class="print-totals">
+      <div><span>إجمالي العهدة</span><b>${money(totals.custody)}</b></div>
+      <div><span>إجمالي الإضافات</span><b>${money(totals.add)}</b></div>
+      <div><span>إجمالي الزيادة</span><b>${money(totals.surplus || 0)}</b></div>
+      <div><span>إجمالي الخصومات</span><b>${money(totals.discount)}</b></div>
+      <div><span>إجمالي التسليمات</span><b>${money(totals.delivery)}</b></div>
+      <div class="grand"><span>المتبقي عليه</span><b>${money(totals.balance)} ج.م</b></div>
+    </div>
+    <div class="print-sign">
+      <div>توقيع العامل: ....................</div>
+      <div>توقيع الكاشير: ....................</div>
+    </div>
+  </div>`;
+}
+
+function monthStatementHTML(month) {
+  const summary = monthlySummary(state.transferItems).filter((r) => r.month === month);
+  const totals = monthTotals(summary, month);
+  return `
+  <div class="print-doc">
+    <div class="print-head">
+      <div>
+        <div class="print-shop">${esc(state.shop ? state.shop.name : 'دفتر السوبر ماركت')}</div>
+        <div class="print-title">الدفتر الشهري — ${monthLabel(month)}</div>
+      </div>
+      <div class="print-meta">طُبع: ${dateLong(todayISO())}</div>
+    </div>
+    <table class="print-table">
+      <thead><tr><th>العامل</th><th>الأيام</th><th>تفاصيل الأيام</th><th>الإجمالي</th></tr></thead>
+      <tbody>
+        ${summary.map((r) => `<tr>
+          <td>${esc(r.employee_name)}</td>
+          <td class="num">${r.days.length}</td>
+          <td>${r.days.map((d) => dateShort(d.business_date) + ': ' + money(d.amount_p)).join(' — ')}</td>
+          <td class="num">${money(r.total_p)}</td>
+        </tr>`).join('') || '<tr><td colspan="4">مفيش ترحيلات</td></tr>'}
+      </tbody>
+    </table>
+    <div class="print-totals"><div class="grand"><span>إجمالي الشهر</span><b>${money(totals.total)} ج.م</b></div></div>
+  </div>`;
+}
+
+// ===== js/main.js =====
+// الراوتر والأحداث والتشغيل
+
+
+
+const V = { syncChip, noticesHTML, loginView, setupView, homeView, workerView, workersView, monthlyView, logView, auditView, activityLine, reportsView, drawerHTML, daysView, settingsView, usersView, txSheet, employeeSheet, transferSheet, confirmSheet, wipeSheet, relinkSheet, addUserSheet, statementHTML, monthStatementHTML };
+
+const app = document.getElementById('app');
+const sheetRoot = document.getElementById('sheet-root');
+const printRoot = document.getElementById('print-root');
+
+let sheetOpen = false;
+let installPrompt = null;
+
+// ---------- الراوتر ----------
+function route() {
+  const hash = location.hash || '#/';
+  const parts = hash.replace(/^#\/?/, '').split('/');
+  return { name: parts[0] || 'home', arg: parts[1] || '' };
+}
+
+function render() {
+  if (!state.ready) {
+    app.innerHTML = '<div class="boot"><div class="boot-logo">📒</div><div>جاري التحميل…</div></div>';
+    return;
+  }
+  if (!state.shop) {
+    app.innerHTML = V.setupView();
+    bindForms();
+    return;
+  }
+  if (!state.loggedIn) {
+    app.innerHTML = V.loginView();
+    bindForms();
+    return;
+  }
+  const r = route();
+  let html = '';
+  if (r.name === 'home') html = V.homeView();
+  else if (r.name === 'worker') html = V.workerView(r.arg);
+  else if (r.name === 'workers') html = V.workersView();
+  else if (r.name === 'monthly') html = V.monthlyView();
+  else if (r.name === 'log') html = V.logView();
+  else if (r.name === 'audit') html = V.auditView();
+  else if (r.name === 'reports') html = V.reportsView();
+  else if (r.name === 'days') html = V.daysView();
+  else if (r.name === 'settings') html = V.settingsView();
+  else if (r.name === 'users') html = V.usersView();
+  else html = V.homeView();
+  app.innerHTML = V.drawerHTML() + html + V.noticesHTML();
+}
+
+function nav(hash) {
+  document.body.classList.remove('drawer-open');
+  if (location.hash === hash) render();
+  else location.hash = hash;
+}
+
+// ---------- الشيت ----------
+function openSheet(html) {
+  sheetRoot.innerHTML = `<div class="overlay" data-act="close-sheet"></div><div class="sheet" role="dialog">${html}</div>`;
+  sheetRoot.classList.add('open');
+  sheetOpen = true;
+  const first = sheetRoot.querySelector('input, select, button.btn');
+  if (first && window.innerWidth > 0) setTimeout(() => { try { first.focus(); } catch (e) {} }, 60);
+}
+function closeSheet() {
+  sheetRoot.classList.remove('open');
+  sheetRoot.innerHTML = '';
+  sheetOpen = false;
+}
+function sheetError(msg) {
+  const el = sheetRoot.querySelector('#tx-error, #emp-error, #confirm-error, #user-error, #auth-error');
+  if (el) { el.textContent = msg; el.classList.add('show'); }
+  else notice(msg, 'error');
+}
+
+// ---------- الطباعة ----------
+function printDoc(html) {
+  printRoot.innerHTML = html;
+  document.body.classList.add('printing');
+  setTimeout(() => {
+    window.print();
+    setTimeout(() => { document.body.classList.remove('printing'); printRoot.innerHTML = ''; }, 800);
+  }, 60);
+}
+
+// ---------- الأحداث ----------
+document.addEventListener('click', async (ev) => {
+  const el = ev.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.getAttribute('data-act');
+  if (act === 'close-sheet' && el.classList.contains('overlay') && ev.target !== el) return;
+  if (el.tagName === 'A' && act !== 'go') return;
+
+  try {
+    switch (act) {
+      case 'back': history.length > 1 ? history.back() : nav('#/'); break;
+      case 'close-sheet': closeSheet(); break;
+      case 'open-drawer': document.body.classList.add('drawer-open'); break;
+      case 'close-drawer': document.body.classList.remove('drawer-open'); break;
+      case 'audit-filter': state.ui.auditFilter = el.getAttribute('data-f'); render(); break;
+      case 'report-worker': {
+        const list = state.employees.filter((e) => !e.deleted_at);
+        openSheet(`
+          <div class="sheet-head"><h2>كشف حساب عامل</h2><button class="iconbtn" data-act="close-sheet">✕</button></div>
+          <div class="sheet-body">
+            ${list.map((e) => `<button class="btn btn-ghost btn-lg" data-act="statement" data-emp="${e.id}">${esc(e.name)}</button>`).join('') || '<div class="empty"><p>مفيش عمال</p></div>'}
+          </div>`);
+        break;
+      }
+      case 'go': ev.preventDefault(); nav(el.getAttribute('data-href')); break;
+      case 'dismiss': dismissNotice(el.getAttribute('data-id')); break;
+      case 'prev-day': changeDay(-1); break;
+      case 'next-day': changeDay(1); break;
+      case 'pick-day': {
+        const v = window.prompt('اكتب التاريخ (سنة-شهر-يوم)', state.viewDate);
+        if (v && /^\d{4}-\d{2}-\d{2}$/.test(v)) { state.viewDate = v; await ensureSession(v, false); nav('#/'); render(); }
+        break;
+      }
+      case 'add-worker': openSheet(V.employeeSheet(null)); break;
+      case 'move-worker': {
+        try { await moveEmployee(el.getAttribute('data-id'), el.getAttribute('data-dir')); } catch (e) { notice(e.message || String(e), 'error'); }
+        break;
+      }
+      case 'rename-worker': {
+        const emp = state.employees.find((e) => e.id === el.getAttribute('data-id'));
+        if (emp) openSheet(V.employeeSheet(emp));
+        break;
+      }
+      case 'toggle-worker': {
+        const id = el.getAttribute('data-id');
+        const emp = state.employees.find((e) => e.id === id);
+        if (emp) { await setEmployeeActive(id, emp.active === false); render(); }
+        break;
+      }
+      case 'del-worker': {
+        const id = el.getAttribute('data-id');
+        const emp = state.employees.find((e) => e.id === id);
+        openSheet(V.confirmSheet({
+          title: 'حذف العامل',
+          text: 'هيتشال من الدفتر بس كل حساباته القديمة بتفضل محفوظة. متأكد؟ ' + (emp ? emp.name : ''),
+          okLabel: 'حذف العامل', act: 'do-del-worker', danger: true, data: { id },
+        }));
+        break;
+      }
+      case 'do-del-worker': {
+        const id = el.getAttribute('data-id');
+        const reasonEl = sheetRoot.querySelector('#confirm-reason');
+        await deleteEmployee(id, reasonEl ? reasonEl.value : '');
+        closeSheet(); notice('تم حذف العامل'); render();
+        break;
+      }
+      case 'new-tx': {
+        const emp = state.employees.find((e) => e.id === el.getAttribute('data-emp'));
+        openSheet(V.txSheet({ employee: emp, kind: el.getAttribute('data-kind') }));
+        break;
+      }
+      case 'quick-amt': {
+        const v = el.getAttribute('data-v');
+        const inp = sheetRoot.querySelector('#tx-amount');
+        if (inp) { inp.value = inp.value ? String(Number(inp.value) + Number(v)) : v; inp.focus(); }
+        break;
+      }
+      case 'edit-tx': {
+        const tx = state.transactions.find((t) => t.id === el.getAttribute('data-id'));
+        if (!tx) break;
+        const emp = state.employees.find((e) => e.id === tx.employee_id);
+        openSheet(V.txSheet({ employee: emp, tx }));
+        break;
+      }
+      case 'del-tx': {
+        const id = el.getAttribute('data-id');
+        openSheet(V.confirmSheet({
+          title: 'حذف عملية',
+          text: 'العملية هتتشال من الرصيد بس هتفضل في سجل المراجعة باسمك.',
+          okLabel: 'حذف', act: 'do-del-tx', danger: true, data: { id, needReason: '1' },
+        }));
+        break;
+      }
+      case 'do-del-tx': {
+        const reasonEl = sheetRoot.querySelector('#confirm-reason');
+        await deleteTransaction(el.getAttribute('data-id'), reasonEl ? reasonEl.value : '');
+        closeSheet(); notice('تم حذف العملية — محفوظة في السجل'); render();
+        break;
+      }
+      case 'save-tx': {
+        const empId = el.getAttribute('data-emp');
+        const kind = el.getAttribute('data-kind');
+        const id = el.getAttribute('data-id');
+        const amt = parseMoney(sheetRoot.querySelector('#tx-amount').value);
+        const note = sheetRoot.querySelector('#tx-note').value;
+        if (amt === null || amt <= 0) { sheetError('اكتب مبلغ صحيح أكبر من صفر'); break; }
+        if (id) await updateTransaction(id, { kind, amountP: amt, note });
+        else await addTransaction({ employeeId: empId, kind, amountP: amt, note });
+        closeSheet();
+        notice(id ? 'تم تعديل العملية' : 'تم تسجيل ' + (KIND[kind] ? KIND[kind].label : '') + ' — ' + money(amt) + ' ج.م');
+        render();
+        break;
+      }
+      case 'save-worker': {
+        const name = sheetRoot.querySelector('#emp-name').value;
+        const id = el.getAttribute('data-id');
+        if (id) await renameEmployee(id, name);
+        else await addEmployee(name);
+        closeSheet(); notice(id ? 'تم تعديل الاسم' : 'تم إضافة العامل');
+        render();
+        break;
+      }
+      case 'carry': {
+        if (!can('transfer')) { notice('الترحيل من صلاحيات المدير', 'error'); break; }
+        openSheet(V.transferSheet());
+        break;
+      }
+      case 'confirm-carry': {
+        el.disabled = true;
+        try {
+          const res = await carryOver();
+          closeSheet();
+          notice('تم الترحيل — ' + money(res.total_p || 0) + ' ج.م للدفتر الشهري');
+          nav('#/'); render();
+        } catch (e) {
+          el.disabled = false;
+          sheetError(e.message || String(e));
+        }
+        break;
+      }
+      case 'reopen-day': {
+        openSheet(V.confirmSheet({
+          title: 'فتح يوم مرحّل',
+          text: 'اليوم ده مرحّل ومقفول. فتحه هيرجّع الترحيل ويسمح بالتعديل — العملية بتتسجل في سجل المراجعة.',
+          okLabel: 'فتح اليوم', act: 'do-reopen', danger: true, data: { needReason: '1' },
+        }));
+        break;
+      }
+      case 'do-reopen': {
+        const reasonEl = sheetRoot.querySelector('#confirm-reason');
+        const reason = reasonEl ? reasonEl.value : '';
+        if (!reason.trim()) { sheetError('اكتب سبب الفتح'); break; }
+        await reopenDay(state.viewDate, reason);
+        closeSheet(); notice('تم فتح اليوم للتعديل'); render();
+        break;
+      }
+      case 'statement': {
+        const emp = state.employees.find((e) => e.id === el.getAttribute('data-emp'));
+        if (!emp) break;
+        openSheet(`
+          <div class="sheet-head"><h2>كشف حساب — ${esc(emp.name)}</h2><button class="iconbtn" data-act="close-sheet">✕</button></div>
+          <div class="sheet-body">
+            <button class="btn btn-primary btn-lg" data-act="print-statement" data-emp="${emp.id}" data-scope="day">كشف اليوم (طباعة / PDF)</button>
+            <button class="btn btn-ghost btn-lg" data-act="print-statement" data-emp="${emp.id}" data-scope="month">كشف الشهر الحالي (طباعة / PDF)</button>
+            <div class="muted small center">هيفتح نافذة الطباعة — اختار «حفظ كـ PDF» لو عايز ملف.</div>
+          </div>`);
+        break;
+      }
+      case 'print-statement': {
+        const emp = state.employees.find((e) => e.id === el.getAttribute('data-emp'));
+        const scope = el.getAttribute('data-scope');
+        closeSheet();
+        printDoc(V.statementHTML(emp, { scope: scope === 'month' ? 'month' : 'day', month: (state.session || {}).business_date ? String((state.session || {}).business_date).slice(0, 7) : todayISO().slice(0, 7) }));
+        break;
+      }
+      case 'month-print': {
+        printDoc(V.monthStatementHTML(el.getAttribute('data-month')));
+        break;
+      }
+      case 'pick-month': {
+        state.ui.month = el.getAttribute('data-month');
+        render();
+        break;
+      }
+      case 'toggle-month-row': {
+        const id = el.getAttribute('data-id');
+        state.ui.openMonth = state.ui.openMonth === id ? null : id;
+        render();
+        break;
+      }
+      case 'go-monthly': nav('#/monthly'); break;
+      case 'backup-export': {
+        const data = await exportBackup();
+        const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'نسخة-احتياطية-' + todayISO() + '.json';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        notice('تم تنزيل النسخة الاحتياطية');
+        break;
+      }
+      case 'backup-import': {
+        const input = document.getElementById('restore-file');
+        if (input) input.click();
+        break;
+      }
+      case 'sync-now': {
+        await flushOutbox();
+        if (state.cloudConfigured) await pullAll(false);
+        notice(state.cloudConfigured ? 'تمت المزامنة' : 'التطبيق شغال بوضع محلي — البيانات على الجهاز');
+        render();
+        break;
+      }
+      case 'logout': {
+        openSheet(V.confirmSheet({ title: 'تسجيل الخروج', text: 'هترجع لشاشة الدخول. البيانات محفوظة.', okLabel: 'خروج', act: 'do-logout' }));
+        break;
+      }
+      case 'do-logout': closeSheet(); await logout(); nav('#/'); render(); break;
+      case 'add-user': openSheet(V.addUserSheet()); break;
+      case 'wipe-all': {
+        if (!state.profile || state.profile.role !== 'manager') { notice('مسح البيانات من صلاحيات المدير', 'error'); break; }
+        openSheet(V.wipeSheet());
+        break;
+      }
+      case 'do-wipe': {
+        const typed = (sheetRoot.querySelector('#wipe-confirm') || {}).value || '';
+        el.disabled = true;
+        try {
+          const res = await wipeEverything(typed);
+          closeSheet();
+          nav('#/');
+          render();
+          notice(res && res.error ? 'اتمسح من الجهاز. السحابة: ' + res.error : 'اتمسح كل حاجة — ابدأ الدفتر من جديد');
+        } catch (e) {
+          el.disabled = false;
+          sheetError(e.message || String(e));
+        }
+        break;
+      }
+      case 'relink': openSheet(V.relinkSheet()); break;
+      case 'do-relink': {
+        const body = {
+          shopName: sheetRoot.querySelector('#rl-shop').value,
+          managerName: sheetRoot.querySelector('#rl-name').value,
+          username: sheetRoot.querySelector('#rl-user').value,
+          password: sheetRoot.querySelector('#rl-pass').value,
+        };
+        el.disabled = true;
+        try {
+          await relinkShop(body);
+          closeSheet();
+          nav('#/');
+          render();
+          notice('تم ربط الدفتر — العمال اتنقلوا معاك');
+        } catch (e) {
+          el.disabled = false;
+          sheetError(e.message || String(e));
+        }
+        break;
+      }
+      case 'save-user': {
+        const payload = {
+          name: sheetRoot.querySelector('#u-name').value,
+          username: sheetRoot.querySelector('#u-username').value,
+          password: sheetRoot.querySelector('#u-password').value,
+          role: sheetRoot.querySelector('#u-role').value,
+          canEdit: sheetRoot.querySelector('#u-edit').checked,
+          canDelete: sheetRoot.querySelector('#u-delete').checked,
+          canTransfer: sheetRoot.querySelector('#u-transfer').checked,
+        };
+        await addCashier(payload);
+        closeSheet(); notice('تم إضافة المستخدم');
+        state.ui.users = await listUsers();
+        render();
+        break;
+      }
+      case 'install': {
+        if (installPrompt) {
+          installPrompt.prompt();
+          installPrompt = null;
+          hideInstallBar();
+          break;
+        }
+        openSheet(installHelpHTML());
+        break;
+      }
+      case 'dismiss-install': {
+        try { localStorage.setItem('install_dismissed', '1'); } catch (e) {}
+        hideInstallBar();
+        break;
+      }
+      default: break;
+    }
+  } catch (err) {
+    const msg = err && err.message ? err.message : String(err);
+    if (sheetOpen) sheetError(msg);
+    else notice(msg, 'error');
+  }
+});
+
+document.addEventListener('input', (ev) => {
+  const el = ev.target;
+  const act = el.getAttribute && el.getAttribute('data-act');
+  if (act === 'worker-search') { state.ui.query = el.value; render(); const i = document.getElementById('worker-search'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+  if (act === 'day-search') { state.ui.dayQuery = el.value; render(); const i = document.getElementById('day-search'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+  if (act === 'audit-search') { state.ui.auditQuery = el.value; render(); const i = document.querySelector('[data-act="audit-search"]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+  if (act === 'log-search') { state.ui.logQuery = el.value; render(); const i = document.querySelector('[data-act="log-search"]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+});
+
+document.addEventListener('change', async (ev) => {
+  if (ev.target.id === 'restore-file' && ev.target.files && ev.target.files[0]) {
+    const file = ev.target.files[0];
+    const text = await file.text();
+    try {
+      const payload = JSON.parse(text);
+      const counts = await restoreBackup(payload);
+      notice('تم استرجاع النسخة الاحتياطية');
+      render();
+    } catch (e) {
+      notice('الملف غير صالح: ' + (e.message || ''), 'error');
+    }
+    ev.target.value = '';
+  }
+});
+
+function bindForms() {
+  const loginForm = document.getElementById('login-form');
+  if (loginForm) {
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(loginForm);
+      const errEl = document.getElementById('auth-error');
+      errEl.classList.remove('show');
+      try {
+        loginForm.querySelector('button').disabled = true;
+        await login(fd.get('username'), fd.get('password'));
+        nav('#/');
+        render();
+      } catch (err) {
+        errEl.textContent = err.message || 'تعذر الدخول';
+        errEl.classList.add('show');
+      } finally {
+        loginForm.querySelector('button').disabled = false;
+      }
+    });
+  }
+  const setupForm = document.getElementById('setup-form');
+  if (setupForm) {
+    setupForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(setupForm);
+      const errEl = document.getElementById('auth-error');
+      errEl.classList.remove('show');
+      try {
+        setupForm.querySelector('button').disabled = true;
+        await setupShop({
+          shopName: fd.get('shopName'), managerName: fd.get('managerName'),
+          username: fd.get('username'), password: fd.get('password'),
+        });
+        nav('#/');
+        render();
+      } catch (err) {
+        errEl.textContent = err.message || 'تعذر الإعداد';
+        errEl.classList.add('show');
+      } finally {
+        setupForm.querySelector('button').disabled = false;
+      }
+    });
+  }
+}
+
+async function changeDay(delta) {
+  const d = new Date(state.viewDate + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() + delta);
+  const iso = d.toISOString().slice(0, 10);
+  if (iso > state.businessDate) return;
+  state.viewDate = iso;
+  await ensureSession(iso, false);
+  render();
+}
+
+// ---------- التشغيل ----------
+subscribe(() => {
+  if (!sheetOpen) render();
+  else {
+    const t = document.querySelector('.toasts');
+    if (t) t.outerHTML = V.noticesHTML();
+    const chip = document.querySelector('.topbar .chip');
+    if (chip) chip.outerHTML = V.syncChip();
+  }
+});
+
+window.addEventListener('online', () => setOnline(true));
+window.addEventListener('offline', () => setOnline(false));
+window.addEventListener('hashchange', async () => {
+  const r = route();
+  if (r.name === 'users') state.ui.users = await listUsers().catch(() => []);
+  render();
+});
+document.addEventListener('visibilitychange', async () => {
+  if (!document.hidden && state.loggedIn && state.cloudConfigured) {
+    try { await flushOutbox(); await pullAll(false); } catch (e) {}
+    render();
+  }
+});
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  showInstallBar();
+});
+
+function isStandalone() {
+  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+    || navigator.standalone === true;
+}
+function hideInstallBar() {
+  const bar = document.getElementById('install-bar');
+  if (bar) bar.hidden = true;
+}
+function showInstallBar() {
+  const bar = document.getElementById('install-bar');
+  if (!bar) return;
+  let dismissed = false;
+  try { dismissed = localStorage.getItem('install_dismissed') === '1'; } catch (e) {}
+  bar.hidden = dismissed || isStandalone();
+}
+function isIOS() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+function installHelpHTML() {
+  if (isIOS()) {
+    return `<div class="sheet-head"><h2>تثبيت على الآيفون</h2><button class="iconbtn" data-act="close-sheet">✕</button></div>
+      <div class="sheet-body">
+        <p class="muted small">من متصفح Safari (مش من جوه تطبيق فيسبوك أو غيره):</p>
+        <ol class="howto">
+          <li>دوس على زرار المشاركة <b>Share</b> (المربع اللي فيه سهم فوق).</li>
+          <li>اختار <b>Add to Home Screen</b> أو «إضافة إلى الشاشة الرئيسية».</li>
+          <li>دوس <b>Add</b> — هيظهر أيقونة التطبيق على شاشة الهاتف.</li>
+        </ol>
+        <p class="muted small">بعد كده افتح البرنامج من الأيقونة: هيشتغل بالطول زي أي تطبيق، وبدون شريط المتصفح.</p>
+        <button class="btn btn-primary btn-lg" data-act="close-sheet">تمام</button>
+      </div>`;
+  }
+  return `<div class="sheet-head"><h2>تثبيت التطبيق</h2><button class="iconbtn" data-act="close-sheet">✕</button></div>
+    <div class="sheet-body">
+      <p class="muted small">من متصفح Chrome على الأندرويد:</p>
+      <ol class="howto">
+        <li>دوس على النقط التلاتة <b>⋮</b> فوق في المتصفح.</li>
+        <li>اختار <b>تثبيت التطبيق</b> أو <b>Add to Home screen</b>.</li>
+        <li>دوس <b>تثبيت</b> — هيظهر أيقونة على شاشة الهاتف.</li>
+      </ol>
+      <button class="btn btn-primary btn-lg" data-act="close-sheet">تمام</button>
+    </div>`;
+}
+
+(async function boot() {
+  await init();
+  render();
+  showInstallBar();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+})();
+
+</script>
+<style>
+#install-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; display: flex; gap: 8px;
+  align-items: center; justify-content: center; background: #0f5c4a; color: #fff;
+  padding: 9px 12px calc(9px + env(safe-area-inset-bottom)); font-size: .85rem;
+}
+#install-bar button {
+  background: #fff; color: #0f5c4a; border: none; border-radius: 8px; padding: 5px 12px;
+  font-weight: 700; font-family: inherit;
+}
+#install-bar .x { background: transparent; color: #fff; padding: 2px 6px; font-size: 1rem; }
+#install-bar .ib-text { flex: 1; text-align: center; font-size: .8rem; line-height: 1.35; }
+#install-bar[hidden] { display: none; }
+</style>
+</body>
+</html>
